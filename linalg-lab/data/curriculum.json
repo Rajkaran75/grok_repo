@@ -1,0 +1,440 @@
+{
+ "why": {
+  "bridge": "This is the starting point: it only assumes ordinary arithmetic with numbers. You need it first because every later section answers one question it raises: <i>how do we do arithmetic on data?</i>",
+  "motivation": "Photos, sound clips and words are what modern software works with, yet computers only add and multiply numbers. To blend two photos, remove noise from a recording, or find words with related meanings, we need a way to treat whole objects as things we can add, scale and compare.",
+  "intuition": "Write the object down as a long list of numbers (a <b>vector</b>). Adding two lists entry by entry blends the objects; multiplying every entry by 0.5 dims or quietens them. A weighted sum such as $0.7\\,\\mathbf{x}_1+0.3\\,\\mathbf{x}_2$ is called a <b>linear combination</b>.",
+  "tour": [
+   "Press <b>Average (½,½)</b> in the image blender and describe what the result looks like.",
+   "Drag <b>a</b> to 1.5 and <b>b</b> to 0: the image brightens, but notice the clipped-percentage readout rise.",
+   "Press <b>Difference (1,−1)</b>: regions where the photos agree turn dark.",
+   "In the audio mixer, play the tone, the noise, then the mix; set b = 0 to remove the noise exactly.",
+   "Paint a smiley in the 8×8 grid and read the same picture as 64 numbers.",
+   "Pick king − man + woman in the word demo and check which word is nearest."
+  ],
+  "example": "Two 2×2 grayscale images $X_1=\\begin{bmatrix}200&100\\\\0&50\\end{bmatrix}$ and $X_2=\\begin{bmatrix}0&100\\\\200&50\\end{bmatrix}$. The average $\\tfrac12X_1+\\tfrac12X_2=\\begin{bmatrix}100&100\\\\100&50\\end{bmatrix}$. As vectors (row by row) they are $(200,100,0,50)$ and $(0,100,200,50)$, and the average is $(100,100,100,50)$ — the same numbers.",
+  "formal": "<b>Definition (informal).</b> A <b>vector</b> is an ordered list of $n$ real numbers, $\\mathbf{x}\\in\\mathbb{R}^n$. For vectors $\\mathbf{x},\\mathbf{y}$ and numbers $a,b$, the <b>linear combination</b> $a\\mathbf{x}+b\\mathbf{y}$ is computed entry by entry: $(a\\mathbf{x}+b\\mathbf{y})_i=a x_i+b y_i$. An <b>embedding</b> is a vector chosen to represent a non-numeric object (a word, a user, a product). A <b>similarity score</b> for two vectors is a score between −1 and 1 that is 1 when they point the same way (made precise in the dot-product section).",
+  "unlocks": "Vectors: the precise rules for adding and scaling lists of numbers, plus length — the first tool for every data type you just saw."
+ },
+ "vectors": {
+  "bridge": "Builds on the idea that data can be written as lists of numbers. You need this next because before we can do anything clever we must pin down exactly what adding, scaling and measuring vectors means.",
+  "motivation": "A house can be described by [square feet, bedrooms, age]; a model's settings are also a list of numbers. Every learning algorithm repeatedly adds and scales such lists, and asks how big a change is.",
+  "intuition": "Picture a vector as an arrow from the origin to a point. Adding is “walk along one arrow, then the other” (tip to tail). Scaling by $c$ stretches the arrow by $|c|$ and flips it if $c&lt;0$. Length is the straight-line distance from the origin (Pythagoras).",
+  "tour": [
+   "Drag the tip of <b>u</b> to (3, 0) and <b>v</b> to (0, 4); read off u + v.",
+   "Check that the dashed parallelogram closes: u + v = v + u.",
+   "Move the scalar slider to −1 and see c·u point the opposite way.",
+   "Read ‖u‖ for u = (3, 4): it should be 5.",
+   "Run the Python cell, then predict and run the unit-vector exercise."
+  ],
+  "example": "Let $\\mathbf{u}=(3,4)$ and $\\mathbf{v}=(1,-2)$. Then $\\mathbf{u}+\\mathbf{v}=(4,2)$, $2\\mathbf{u}=(6,8)$, $\\mathbf{u}-\\mathbf{v}=(2,6)$ and $\\|\\mathbf{u}\\|=\\sqrt{3^2+4^2}=5$. The unit vector in the direction of $\\mathbf{u}$ is $\\mathbf{u}/5=(0.6,0.8)$.",
+  "formal": "For $\\mathbf{u},\\mathbf{v}\\in\\mathbb{R}^n$ and $c\\in\\mathbb{R}$: $(\\mathbf{u}+\\mathbf{v})_i=u_i+v_i$, $(c\\mathbf{u})_i=c\\,u_i$, and the (Euclidean) <b>norm</b> is $\\|\\mathbf{u}\\|=\\sqrt{u_1^2+\\dots+u_n^2}$. A <b>unit vector</b> has norm 1. Vectors are written as columns; the <b>transpose</b> $\\mathbf{u}^T$ is the same numbers written as a row.",
+  "unlocks": "Dot products: a way to multiply two vectors that measures how aligned they are."
+ },
+ "dot": {
+  "bridge": "Builds on vectors and their length. You need this next because adding and scaling cannot tell you whether two vectors point the same way — and “how similar are these two items?” is the most common question asked of data.",
+  "motivation": "Search engines rank documents by how well they match a query; recommenders find users with similar tastes. Both reduce to measuring the angle between two vectors — the dot product computes it with one multiply-and-add pass.",
+  "intuition": "Multiply matching entries and add them up. If the vectors point the same way the products are mostly positive and the total is large; if they are at right angles it comes to zero; if opposite, it is negative. Dividing by both lengths leaves only the angle information: the cosine.",
+  "tour": [
+   "Drag <b>a</b> and <b>b</b> until the readout says θ = 90°; check that a·b is 0.",
+   "Make b point opposite to a: the dot product becomes negative and cos θ = −1.",
+   "Double the length of b (drag its tip outward): a·b doubles but cos θ stays the same.",
+   "Watch the green shadow of b on a’s line: its signed length is a·b/‖a‖.",
+   "Run the similarity-search cell and predict which document ranks first before running."
+  ],
+  "example": "$\\mathbf{a}=(1,2,3)$, $\\mathbf{b}=(4,-5,6)$: $\\mathbf{a}\\cdot\\mathbf{b}=4-10+18=12$. $\\|\\mathbf{a}\\|=\\sqrt{14}$, $\\|\\mathbf{b}\\|=\\sqrt{77}$, so $\\cos\\theta=12/\\sqrt{1078}\\approx0.3655$ and $\\theta\\approx68.56^\\circ$. The vectors $(1,1)$ and $(1,-1)$ have dot product $0$: they are orthogonal.",
+  "formal": "Notation: $\\mathbf{a}^T$ (read “a <b>transpose</b>”) is the column $\\mathbf{a}$ written as a row, so $\\mathbf{a}^T\\mathbf{b}$ means row times column. The <b>dot product</b> of $\\mathbf{a},\\mathbf{b}\\in\\mathbb{R}^n$ is $\\mathbf{a}\\cdot\\mathbf{b}=\\mathbf{a}^T\\mathbf{b}=\\sum_i a_ib_i=\\|\\mathbf{a}\\|\\|\\mathbf{b}\\|\\cos\\theta$. Vectors are <b>orthogonal</b> if $\\mathbf{a}^T\\mathbf{b}=0$; a set of mutually orthogonal unit vectors is <b>orthonormal</b>. The <b>projection</b> of $\\mathbf{b}$ onto the direction of $\\mathbf{a}$ is $\\frac{\\mathbf{a}^T\\mathbf{b}}{\\mathbf{a}^T\\mathbf{a}}\\mathbf{a}$. <b>Cauchy–Schwarz:</b> $|\\mathbf{a}^T\\mathbf{b}|\\le\\|\\mathbf{a}\\|\\|\\mathbf{b}\\|$.",
+  "unlocks": "The axioms: what exactly must be true of “adding and scaling” for all of this to work on any kind of data."
+ },
+ "axioms": {
+  "bridge": "Builds on vectors (adding and scaling). You need this next because so far we only checked examples; the axioms tell you exactly when <i>any</i> collection of objects — images, polynomials, functions — can be treated with every tool in this course.",
+  "motivation": "Raw 8-bit images silently break arithmetic (200 + 100 wraps to 44 in uint8). Knowing the rules lets you spot such traps and explains why ML code converts data to decimal (float) arrays before doing any maths.",
+  "intuition": "A vector space is any setting where adding and scaling never leave the set and behave like ordinary arithmetic: order doesn’t matter, there is a zero, everything can be undone, and scaling spreads over sums. If one rule fails, some theorem later will fail too.",
+  "tour": [
+   "Select <b>ℝ²</b>: all ten axioms hold.",
+   "Select <b>Points on the line y = x + 1</b>: find which axioms fail and read the counterexample.",
+   "Select <b>Positive reals</b>: why does scaling by a negative number break closure?",
+   "Select <b>8-bit pixels</b>: which rules does clipping break?",
+   "Select the <b>strange scalar multiplication</b> and identify the single failing distributive law.",
+   "Run the Python cell to see uint8 wrap-around, then do the subspace exercise."
+  ],
+  "example": "Is $U=\\{(x,y): y=2x\\}$ a subspace of $\\mathbb{R}^2$? Zero: $(0,0)$ satisfies $0=2\\cdot0$ ✓. Sum: $(x_1,2x_1)+(x_2,2x_2)=(x_1+x_2,\\,2(x_1+x_2))\\in U$ ✓. Scaling: $c(x,2x)=(cx,2cx)\\in U$ ✓. So yes. For $y=2x+1$: $(0,0)$ fails since $0\\ne1$, so it is not.",
+  "formal": "A <b>field</b> $\\mathbb{F}$ is a number system with $+,-,\\times,\\div$ obeying the usual rules ($\\mathbb{R}$, $\\mathbb{C}$, $\\mathbb{Q}$). A <b>vector space</b> over $\\mathbb{F}$ is a set $V$ with addition and scalar multiplication satisfying, for all $u,v,w\\in V$, $a,b\\in\\mathbb{F}$: closure; $u+v=v+u$; $(u+v)+w=u+(v+w)$; a zero $0$ with $u+0=u$; an inverse $-u$ with $u+(-u)=0$; $(ab)u=a(bu)$; $1u=u$; $a(u+v)=au+av$; $(a+b)u=au+bu$. A <b>subspace</b> is a subset containing $0$ and closed under $+$ and scaling. A function $T$ is <b>linear</b> if $T(u+v)=T(u)+T(v)$ and $T(cu)=cT(u)$.",
+  "unlocks": "Span: everything you can build from a few vectors using linear combinations — the first subspaces we construct."
+ },
+ "span": {
+  "bridge": "Builds on vectors, linear combinations and subspaces (axioms). You need this next because the key practical question is “which outputs can I reach by mixing these ingredients?” — the span answers it.",
+  "motivation": "A paint mixer with red and blue can make purples but never green. A model that predicts as a weighted sum of features can only produce outputs in the span of those features. Knowing the span tells you what is achievable at all.",
+  "intuition": "Every choice of weights $a,b$ lands $a\\mathbf{v}+b\\mathbf{w}$ somewhere; collect all landing spots. Two arrows in different directions reach every point of the plane. If $\\mathbf{w}$ is just a multiple of $\\mathbf{v}$ (they are <b>dependent</b>), you are stuck on one line. Stacking vectors side by side as columns gives a <b>matrix</b>, and “matrix times weights” is exactly this mixing.",
+  "tour": [
+   "Move sliders a and b and watch av + bw move; press <b>Random walk</b> to fill the plane.",
+   "Press <b>Make dependent</b>: the reachable set collapses to the highlighted line.",
+   "In 3D, rotate the view until the plane of span(v, w) is seen edge-on.",
+   "Toggle the third vector u: it sticks out of the plane, so the three together reach all of ℝ³.",
+   "Run the column-picture cell and predict A @ c before running."
+  ],
+  "example": "Is $\\mathbf{b}=(3,1)$ in the span of $\\mathbf{v}=(1,0.5)$, $\\mathbf{w}=(0.5,1.5)$? We need $a(1,0.5)+b(0.5,1.5)=(3,1)$, i.e. $a+0.5b=3$ and $0.5a+1.5b=1$. Doubling the second equation gives $a+3b=2$; subtracting the first gives $2.5b=-1$, so $b=-0.4$ and $a=3.2$. Check: $3.2(1,0.5)-0.4(0.5,1.5)=(3,1)$ ✓.",
+  "formal": "The <b>span</b> of $v_1,\\dots,v_k$ is $\\operatorname{span}(v_1,\\dots,v_k)=\\{c_1v_1+\\dots+c_kv_k: c_i\\in\\mathbb{R}\\}$; it is always a subspace. A <b>matrix</b> $A=[a_1\\ \\cdots\\ a_n]$ with columns $a_j\\in\\mathbb{R}^m$ times a vector $x\\in\\mathbb{R}^n$ is $Ax=x_1a_1+\\dots+x_na_n$, so $\\{Ax\\}$ is the span of the columns. Vectors are <b>dependent</b> if one of them is a linear combination of the others.",
+  "unlocks": "Basis and dimension: the smallest sets that still span, and the coordinates they give every vector."
+ },
+ "basis": {
+  "bridge": "Builds on span and dependence. You need this next because a spanning set may contain redundant vectors; removing them gives a <i>basis</i>, which turns every vector into a unique list of coordinates.",
+  "motivation": "Datasets often contain redundant features (price in dollars and in euros). Redundancy wastes memory and makes models unstable. Counting the truly independent directions — the dimension — tells you how many numbers you really need.",
+  "intuition": "Think of a basis as a set of rulers. With two non-parallel rulers you can describe any point of the plane, and only in one way. A third ruler in the same plane adds nothing new. The number of rulers you need is the dimension.",
+  "tour": [
+   "Drag b₁ and b₂: the skewed grid is the new coordinate system.",
+   "Drag x and read its coordinates in the new basis; check them with the dashed path.",
+   "Make b₁ and b₂ parallel: coordinates stop existing — they no longer form a basis.",
+   "Run the independence cell: predict whether v₃ = v₁ + v₂ before running.",
+   "Solve the coordinates exercise."
+  ],
+  "example": "Basis $b_1=(1,0)$, $b_2=(1,2)$ and $x=(3,4)$. Solve $c_1(1,0)+c_2(1,2)=(3,4)$: second entry gives $2c_2=4\\Rightarrow c_2=2$, first gives $c_1+2=3\\Rightarrow c_1=1$. So the coordinates of $x$ in this basis are $(1,2)$. The vectors $(1,0,1),(2,1,3),(0,1,1)$ are dependent because $(2,1,3)=2(1,0,1)+(0,1,1)$.",
+  "formal": "Vectors $v_1,\\dots,v_k$ are <b>linearly independent</b> if $c_1v_1+\\dots+c_kv_k=0$ forces all $c_i=0$. A <b>basis</b> of $V$ is an independent list that spans $V$; every $x\\in V$ then has unique <b>coordinates</b>. All bases of $V$ have the same size, the <b>dimension</b> $\\dim V$. The <b>rank</b> of a list of vectors (or of the matrix with those columns) is the dimension of their span.",
+  "unlocks": "Matrices as transformations: once a basis is fixed, a linear function is completely described by a table of numbers."
+ },
+ "linear-maps": {
+  "bridge": "Builds on linear functions (axioms), matrices (span) and bases. You need this next because data is constantly <i>transformed</i> — rotated, stretched, mixed — and a matrix is the compact recipe for any linear transformation.",
+  "motivation": "Rotating a photo, converting colour spaces, or computing every output of a network layer are all transformations of vectors. Storing them as matrices lets a computer apply them to millions of vectors quickly.",
+  "intuition": "Watch where the two basis arrows $\\hat\\imath$ and $\\hat\\jmath$ land. Because the map is linear, every other point just follows along: the grid stays straight, parallel and evenly spaced, and the origin stays put. Those two landing spots, written as columns, are the matrix.",
+  "tour": [
+   "Press <b>Rotate 90°</b> then <b>Animate</b>; read the columns of A.",
+   "Drag the blue tip (column 1) and watch the whole grid follow.",
+   "Press <b>Reflect</b>: the shaded square turns orange (the plane is flipped over).",
+   "Press <b>Squash</b>: the plane collapses onto a line.",
+   "In the linearity tester, try Translation and ReLU and read the counterexamples.",
+   "Do the exercise: build the matrix of T(x, y) = (2x − y, x + 3y)."
+  ],
+  "example": "Rotation by $90^\\circ$ sends $\\hat\\imath=(1,0)\\mapsto(0,1)$ and $\\hat\\jmath=(0,1)\\mapsto(-1,0)$, so $R=\\begin{bmatrix}0&-1\\\\1&0\\end{bmatrix}$. Then $R(2,1)=2(0,1)+1(-1,0)=(-1,2)$. The map $T(x,y)=(2x-y,x+3y)$ has matrix $\\begin{bmatrix}2&-1\\\\1&3\\end{bmatrix}$.",
+  "formal": "Every linear map $T:\\mathbb{R}^n\\to\\mathbb{R}^m$ is $T(x)=Ax$ for the unique $m\\times n$ matrix $A=[T(e_1)\\ \\cdots\\ T(e_n)]$, where $e_j$ are the standard basis vectors. Conversely every matrix defines a linear map. Linear maps send $0$ to $0$, lines to lines (or points), and preserve linear combinations. <b>ReLU</b>, $\\max(0,x)$ entry-wise, is not linear.",
+  "unlocks": "Matrix multiplication: what happens when you apply one transformation after another."
+ },
+ "matmul": {
+  "bridge": "Builds on matrices as linear transformations. You need this next because real pipelines chain many transformations; matrix multiplication is how two steps become one.",
+  "motivation": "A graphics engine applies camera, rotation and projection steps to every vertex; a deep network applies layer after layer. Combining steps into one matrix, and processing many vectors at once, is what makes GPUs fast.",
+  "intuition": "Applying $B$ and then $A$ is itself a linear map, so it has a matrix — call it $AB$. Its first column is where $\\hat\\imath$ ends up after both steps: $A$ applied to $B$’s first column. Order matters: rotating then shearing differs from shearing then rotating.",
+  "tour": [
+   "With A = rotation and B = shear, look at the shape for AB.",
+   "Press <b>Toggle order</b> and compare BA: the readout says AB ≠ BA.",
+   "Set B to the identity [[1,0],[0,1]] and confirm AB = A.",
+   "Run the cell and predict the shape of X @ W before running.",
+   "Implement matmul with loops in the exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}$, $B=\\begin{bmatrix}0&1\\\\1&0\\end{bmatrix}$. $AB=\\begin{bmatrix}2&1\\\\4&3\\end{bmatrix}$ (swaps $A$’s columns) but $BA=\\begin{bmatrix}3&4\\\\1&2\\end{bmatrix}$ (swaps $A$’s rows), so $AB\\neq BA$. Shapes: a $3\\times4$ times a $4\\times2$ matrix is $3\\times2$.",
+  "formal": "For $A\\in\\mathbb{R}^{m\\times n}$, $B\\in\\mathbb{R}^{n\\times p}$: $(AB)_{ij}=\\sum_{k=1}^nA_{ik}B_{kj}$, so $AB\\in\\mathbb{R}^{m\\times p}$ and $(AB)x=A(Bx)$. Multiplication is associative and distributive but not commutative. The <b>identity</b> $I$ satisfies $AI=IA=A$. Transpose rule: $(AB)^T=B^TA^T$. A square matrix is <b>symmetric</b> if $A^T=A$.",
+  "unlocks": "Systems of equations: running a transformation backwards — given the output, find the input."
+ },
+ "systems": {
+  "bridge": "Builds on matrix–vector products (span) and matrix multiplication. You need this next because many problems give you the <i>output</i> $b$ and ask for the input $x$ with $Ax=b$.",
+  "motivation": "Balancing chemical equations, calibrating sensors, and fitting the parameters of a model all lead to systems of linear equations — often with thousands of unknowns, so we need a systematic algorithm.",
+  "intuition": "Eliminate unknowns one at a time: subtract a multiple of the first equation from the others so they no longer mention $x_1$, then repeat. You end with a staircase (triangular) system you can solve from the bottom up. Recording the multipliers lets you redo the work cheaply for a new right-hand side.",
+  "tour": [
+   "Press <b>Next step</b> repeatedly; read which row operation was applied.",
+   "Watch the multipliers appear in L and the triangle form in U.",
+   "Finish with <b>Run all</b> and verify the solution x = 2, y = 3, z = −1.",
+   "Edit an entry to make two rows proportional and see elimination report a singular system.",
+   "Run the SciPy LU cell and predict whether P L U equals A."
+  ],
+  "example": "Solve $4x_1-5x_2=-13$, $-2x_1+3x_2=9$. Add $\\tfrac12\\times$ row 1 to row 2: $0x_1+(3-2.5)x_2=9-6.5$, so $0.5x_2=2.5$, $x_2=5$. Back-substitute: $4x_1=-13+25=12$, $x_1=3$. Here the multiplier is $\\ell_{21}=-\\tfrac12$, $U=\\begin{bmatrix}4&-5\\\\0&0.5\\end{bmatrix}$, $L=\\begin{bmatrix}1&0\\\\-0.5&1\\end{bmatrix}$ and $LU=A$.",
+  "formal": "<b>Gaussian elimination</b> uses row operations (subtract a multiple of one row from another; swap rows) to reduce $[A\\,|\\,b]$ to upper-triangular form $U$, then solves by <b>back substitution</b>. The first non-zero entry in each row of $U$ is a <b>pivot</b>. Storing the multipliers gives the <b>LU factorisation</b> $PA=LU$ ($P$ a permutation, $L$ unit lower-triangular). A square system has exactly one solution iff elimination finds $n$ non-zero pivots; a matrix with fewer pivots is called <b>singular</b>.",
+  "unlocks": "Determinants: a single number that predicts whether elimination will find all its pivots — and measures how a matrix scales area."
+ },
+ "determinant": {
+  "bridge": "Builds on matrices as transformations (and pivots from elimination). You need this next because one number — how much a matrix scales area — tells you immediately whether a transformation can be undone.",
+  "motivation": "Probability densities must be rescaled when variables are transformed (the area-scaling factor appears in the Gaussian distribution and in generative “flow” models). Engineers also use it as a quick test for whether a system has a unique solution.",
+  "intuition": "Track the unit square: the matrix turns it into a parallelogram. Its area is the scaling factor for every shape. If the area is zero the plane was flattened onto a line, information was lost, and nothing can undo it. A negative sign means the plane was flipped like a mirror image.",
+  "tour": [
+   "Drag the column a₁ toward a₂ and watch the area shrink to 0.",
+   "Drag a₁ past a₂ so the parallelogram turns orange: the sign flips.",
+   "Type A = [[2, 0], [0, 3]] and confirm area ×6.",
+   "Run the cell to check det(AB) = det(A)·det(B) numerically.",
+   "Use a determinant to compute a triangle’s area in the exercise."
+  ],
+  "example": "$\\det\\begin{bmatrix}2&1\\\\1&3\\end{bmatrix}=2\\cdot3-1\\cdot1=5$, so this matrix multiplies every area by 5. $\\det\\begin{bmatrix}1&2\\\\2&4\\end{bmatrix}=4-4=0$: the columns are parallel. The triangle with corners $(0,0),(4,0),(0,3)$ has area $\\tfrac12|\\det\\begin{bmatrix}4&0\\\\0&3\\end{bmatrix}|=6$.",
+  "formal": "For $A\\in\\mathbb{R}^{2\\times2}$, $\\det A=a_{11}a_{22}-a_{12}a_{21}$; in general $\\det$ is the unique function of the columns that is linear in each column, changes sign when two columns swap, and has $\\det I=1$. Properties: $|\\det A|$ = volume scaling factor; $\\det(AB)=\\det A\\det B$; $\\det A^T=\\det A$; for triangular $A$, $\\det A=\\prod A_{ii}$; so $\\det A=\\pm\\prod(\\text{pivots})$.",
+  "unlocks": "Inverse matrices: when the determinant is non-zero, the transformation can be undone exactly."
+ },
+ "inverse": {
+  "bridge": "Builds on determinants and on solving systems. You need this next because “undo this transformation” and “solve $Ax=b$ for every $b$” are the same question, and the inverse answers both.",
+  "motivation": "Undoing a colour transform, decoding an encoded signal, or the closed-form formula for fitting a line all use inverses. Understanding when an inverse fails is just as important — those are the cases where data is lost.",
+  "intuition": "If a transformation does not flatten space (non-zero determinant), every output came from exactly one input, so you can run the movie backwards. If it does flatten space, many inputs share an output and there is no way back.",
+  "tour": [
+   "Press <b>Play</b>: watch A deform the plane and A⁻¹ restore it.",
+   "Read A⁻¹A in the readout: it should be the identity.",
+   "Press <b>Make singular</b> and play again: the restore step cannot happen.",
+   "Run the cell: compare the error of solve() with inv() on the Hilbert matrix.",
+   "Implement the 2×2 inverse formula, including the singular case."
+  ],
+  "example": "$A=\\begin{bmatrix}3&1\\\\2&4\\end{bmatrix}$ has $\\det A=10$, so $A^{-1}=\\tfrac1{10}\\begin{bmatrix}4&-1\\\\-2&3\\end{bmatrix}=\\begin{bmatrix}0.4&-0.1\\\\-0.2&0.3\\end{bmatrix}$. Check: $A^{-1}A=\\begin{bmatrix}1.2-0.2&0.4-0.4\\\\-0.6+0.6&-0.2+1.2\\end{bmatrix}=I$ ✓.",
+  "formal": "A square $A$ is <b>invertible</b> if there is $A^{-1}$ with $A^{-1}A=AA^{-1}=I$; otherwise it is singular. For $n\\times n$ $A$ the following are equivalent: $A$ invertible; $\\det A\\ne0$; the columns are independent; $Ax=b$ has a unique solution for every $b$; elimination finds $n$ pivots. $(AB)^{-1}=B^{-1}A^{-1}$ and $(A^T)^{-1}=(A^{-1})^T$.",
+  "unlocks": "Numerical reality: what goes wrong when a matrix is <i>almost</i> singular and the computer rounds."
+ },
+ "numerics": {
+  "bridge": "Builds on inverses and solving systems. You need this next because computers round every operation, and nearly-singular matrices turn tiny rounding errors into wrong answers.",
+  "motivation": "Models trained in 16-bit precision, regressions whose features nearly duplicate each other, and simulations all hit this. Knowing the condition number tells you how many digits of an answer to trust.",
+  "intuition": "Two nearly parallel lines meet at a point, but nudge one slightly and the crossing point slides far away. The closer to parallel, the more a small nudge moves the answer. The condition number measures this amplification.",
+  "tour": [
+   "Shrink the gap ε and watch the cloud of computed solutions spread out.",
+   "Set the noise to 0: the solution is exact again.",
+   "Note the digits-lost estimate log₁₀ κ in the readout.",
+   "Run the floating-point cell after predicting whether 0.1 + 0.2 == 0.3.",
+   "Do the relative-error exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}1&1\\\\1&1.0001\\end{bmatrix}$, $b=(2,2.0001)$ gives $x=(1,1)$. Change $b$ to $(2,2.0002)$ — a 0.005% change — and the solution becomes $x=(0,2)$. The condition number is about $4\\times10^4$, which explains the amplification.",
+  "formal": "In floating point every operation returns the exact result times $(1+\\delta)$ with $|\\delta|\\le\\varepsilon_{mach}$ ($\\approx2.2\\times10^{-16}$ for float64). The <b>condition number</b> of an invertible matrix is $\\kappa(A)=\\|A\\|\\,\\|A^{-1}\\|$ (with the 2-norm). For $Ax=b$: $\\frac{\\|\\delta x\\|}{\\|x\\|}\\le\\kappa(A)\\frac{\\|\\delta b\\|}{\\|b\\|}$. Roughly $\\log_{10}\\kappa$ significant digits are lost.",
+  "unlocks": "Rank and the four fundamental subspaces: the full structure of what a matrix keeps and what it destroys."
+ },
+ "subspaces": {
+  "bridge": "Builds on rank (basis), inverses and solving systems. You need this next because most matrices in data science are not square or not invertible; the four subspaces describe exactly what such a matrix can produce and what it throws away.",
+  "motivation": "A user–movie rating table, a layer of a network, or a data matrix with more columns than independent directions: understanding which inputs are invisible to a matrix (sent to zero) and which outputs are reachable explains when a model is identifiable and how a big table can be compressed.",
+  "intuition": "A matrix splits its input space into two perpendicular parts: directions it keeps (row space) and directions it crushes to zero (null space). Its outputs fill the column space; the leftover directions in the output space (left null space) are never reached.",
+  "tour": [
+   "In the big picture, choose <b>Rank 1</b>: row space is a line, null space a plane at right angles.",
+   "Choose <b>Rank 2</b>: the null space shrinks to a line; the column space fills ℝ².",
+   "Edit an entry and check that the dimensions always add to 3 (left) and 2 (right).",
+   "In the 2×2 view, pick the rank-1 example: dots collapse onto a line; the dashed line is sent to 0.",
+   "Run the cell, then find a basis of the null space in the exercise (any basis is accepted)."
+  ],
+  "example": "$A=\\begin{bmatrix}1&2&3\\\\2&4&6\\end{bmatrix}$: row 2 is twice row 1, so $\\operatorname{rank}A=1$. Null space: $x_1+2x_2+3x_3=0$, a plane with basis $(-2,1,0),(-3,0,1)$ — dimension $3-1=2$. Column space: multiples of $(1,2)$; left null space: multiples of $(2,-1)$, since $(2,-1)\\cdot(1,2)=0$.",
+  "formal": "For $A\\in\\mathbb{R}^{m\\times n}$ of rank $r$: column space $C(A)\\subseteq\\mathbb{R}^m$ (dim $r$), <b>null space</b> $N(A)=\\{x:Ax=0\\}\\subseteq\\mathbb{R}^n$ (dim $n-r$), <b>row space</b> $C(A^T)$ (dim $r$), <b>left null space</b> $N(A^T)$ (dim $m-r$). <b>Rank–nullity:</b> $r+(n-r)=n$. Orthogonality: $C(A^T)\\perp N(A)$ and $C(A)\\perp N(A^T)$.",
+  "unlocks": "Projections: finding the closest reachable point when the target is outside the column space."
+ },
+ "projection": {
+  "bridge": "Builds on dot products (the projection onto a direction) and on column spaces (subspaces). You need this next because data rarely lies exactly in the space a model can reach; the projection is the best reachable approximation.",
+  "motivation": "Removing an unwanted direction from data (e.g. a bias direction in word vectors), denoising a signal, and the predictions of a fitted linear model are all projections.",
+  "intuition": "Drop a perpendicular from the point to the line (or plane), like the shadow of a stick at noon. The foot of the perpendicular is the closest point; the leftover error sticks straight out, at right angles to everything in the subspace.",
+  "tour": [
+   "Drag b and watch p, the foot of the perpendicular, slide along a’s line.",
+   "Confirm the readout aᵀe = 0 wherever you put b.",
+   "Drag a: the projection matrix P changes but stays symmetric.",
+   "Run the cell and check P² = P.",
+   "Implement project(b, a) in the exercise."
+  ],
+  "example": "Project $b=(1,3)$ onto the line through $a=(3,1)$: $\\hat x=\\frac{a^Tb}{a^Ta}=\\frac{6}{10}=0.6$, $p=0.6(3,1)=(1.8,0.6)$, $e=b-p=(-0.8,2.4)$ and $a^Te=-2.4+2.4=0$ ✓. Projection matrix $P=\\frac{aa^T}{a^Ta}=\\begin{bmatrix}0.9&0.3\\\\0.3&0.1\\end{bmatrix}$.",
+  "formal": "The orthogonal projection of $b$ onto $C(A)$ ($A$ with independent columns) is $p=A\\hat x$ where $A^T(b-A\\hat x)=0$, i.e. $\\hat x=(A^TA)^{-1}A^Tb$ and $P=A(A^TA)^{-1}A^T$. For one vector $a$: $P=\\frac{aa^T}{a^Ta}$. Every projection matrix satisfies $P^2=P$ and $P^T=P$; $p$ is the point of $C(A)$ closest to $b$.",
+  "unlocks": "Least squares: using projections to fit models to data that no exact solution can match."
+ },
+ "least-squares": {
+  "bridge": "Builds on projections, on solving systems, and on the numerical-reality lesson (which is why we will let a library solver do the work rather than invert a matrix). You need this next because real data has more equations than unknowns and noise, so $Ax=b$ has no exact solution — least squares picks the best compromise.",
+  "motivation": "Fitting a trend line to measurements, calibrating an instrument, and <b>linear regression</b> — the first model every data scientist learns — are all least-squares problems.",
+  "intuition": "Choose the line that makes the total of the squared vertical misses as small as possible. Geometrically, the vector of predictions is the projection of the data onto the space of all possible predictions, so the misses (residuals) are perpendicular to that space.",
+  "tour": [
+   "Drag a point far from the line: the line tilts toward it (squares punish big misses).",
+   "Toggle the squared-error boxes to see what is being minimised.",
+   "Click empty space to add points; the SSE readout updates.",
+   "In the 3D view, move b and confirm Aᵀe = 0.",
+   "Run the three-ways cell and the pseudoinverse/ridge cell, then fit a parabola in the exercise."
+  ],
+  "example": "Fit $y\\approx c+mx$ to $(0,1),(1,3),(2,4)$. $A=\\begin{bmatrix}1&0\\\\1&1\\\\1&2\\end{bmatrix}$, $A^TA=\\begin{bmatrix}3&3\\\\3&5\\end{bmatrix}$, $A^Ty=\\begin{bmatrix}8\\\\11\\end{bmatrix}$. Solving gives $c=\\tfrac{7}{6}\\approx1.167$, $m=1.5$. Residuals $(-0.167,0.333,-0.167)$ sum to 0 and are orthogonal to $(0,1,2)$.",
+  "formal": "<b>Least squares:</b> $\\hat x=\\arg\\min_x\\|Ax-b\\|^2$ satisfies the <b>normal equations</b> $A^TA\\hat x=A^Tb$; the <b>residual</b> $b-A\\hat x$ is orthogonal to $C(A)$. With independent columns the solution is unique. The <b>pseudoinverse</b> $A^+$ gives the minimum-norm solution $x=A^+b$ in all cases; <b>ridge</b> solves $(A^TA+\\lambda I)\\hat x=A^Tb$.",
+  "unlocks": "Gram–Schmidt and QR: building perpendicular bases so least squares and projections become simple and stable."
+ },
+ "gram-schmidt": {
+  "bridge": "Builds on projections (subtracting the shadow). You need this next because projections and least squares are easiest with perpendicular unit vectors, and Gram–Schmidt manufactures them from any independent set.",
+  "motivation": "Numerical libraries solve least squares through QR because it avoids the accuracy loss of $A^TA$. Orthogonal matrices also appear as rotations in graphics and robotics and as a stable way to initialise network weights.",
+  "intuition": "Keep the first vector’s direction. From the second, subtract its shadow on the first — what remains is perpendicular. From the third, subtract its shadows on both. Rescale each to length 1.",
+  "tour": [
+   "Press <b>Next step</b>: q₁ appears along v₁.",
+   "Next: see the dashed line from v₂ to w₂ (its shadow removed).",
+   "Next: q₃ is perpendicular to both; rotate the view to confirm.",
+   "Read QᵀQ = I and the upper-triangular R in the readout.",
+   "Implement Gram–Schmidt in the exercise."
+  ],
+  "example": "$v_1=(3,4)$, $v_2=(1,0)$. $q_1=v_1/5=(0.6,0.8)$. $w_2=v_2-(q_1^Tv_2)q_1=(1,0)-0.6(0.6,0.8)=(0.64,-0.48)$, $\\|w_2\\|=0.8$, $q_2=(0.8,-0.6)$. Check $q_1^Tq_2=0.48-0.48=0$. $R=\\begin{bmatrix}5&0.6\\\\0&0.8\\end{bmatrix}$ and $QR=[v_1\\ v_2]$.",
+  "formal": "<b>Gram–Schmidt:</b> $q_1=v_1/\\|v_1\\|$; $w_k=v_k-\\sum_{j&lt;k}(q_j^Tv_k)q_j$, $q_k=w_k/\\|w_k\\|$. This gives the <b>QR factorisation</b> $A=QR$ with $Q$ having orthonormal columns and $R$ upper-triangular. A square $Q$ with orthonormal columns is an <b>orthogonal matrix</b>: $Q^TQ=I$, $Q^{-1}=Q^T$, and $\\|Qx\\|=\\|x\\|$. Least squares becomes $R\\hat x=Q^Tb$.",
+  "unlocks": "Change of basis: describing one transformation in different coordinate systems."
+ },
+ "change-basis": {
+  "bridge": "Builds on bases and coordinates, matrix multiplication and inverses. You need this next because a transformation can look complicated in one coordinate system and trivial in another — finding the right coordinates is the idea behind the rest of Part 4.",
+  "motivation": "Music software converts sound into frequency coordinates where filtering is easy; data scientists rotate data into coordinates where features are uncorrelated. Both are changes of basis.",
+  "intuition": "To apply a map to a vector given in new coordinates: translate the coordinates into standard ones, apply the map, translate back. Some bases make the map act by simply stretching each axis.",
+  "tour": [
+   "Start from the standard basis: the readout equals A.",
+   "Drag b₁ and b₂ and watch B⁻¹AB change while A stays fixed.",
+   "Press <b>Find stretch-only basis</b>: the readout becomes diagonal.",
+   "Run the cell to see the determinant and diagonal sum unchanged by the change of basis.",
+   "Compute B⁻¹AB with solve() in the exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}3&1\\\\0&2\\end{bmatrix}$ and basis $b_1=(1,0)$, $b_2=(1,-1)$: $Ab_1=(3,0)=3b_1$ and $Ab_2=(2,-2)=2b_2$. So in this basis $[A]_B=\\begin{bmatrix}3&0\\\\0&2\\end{bmatrix}$ — the map just stretches each new axis.",
+  "formal": "If the columns of invertible $B$ form a basis, coordinates convert by $x=B[x]_B$, and the matrix of the linear map $x\\mapsto Ax$ in that basis is $[A]_B=B^{-1}AB$. Matrices related this way are <b>similar</b>; similar matrices have the same determinant, rank and <b>trace</b> (the sum of the diagonal entries, $\\operatorname{tr}A=\\sum_iA_{ii}$).",
+  "unlocks": "Eigenvalues and eigenvectors: the special directions that make a matrix diagonal."
+ },
+ "eigen": {
+  "bridge": "Builds on change of basis (some bases make a matrix diagonal) and determinants. You need this next because finding those special directions — eigenvectors — reveals what a matrix really does.",
+  "motivation": "Google’s original ranking, the stability of iterative algorithms, vibration modes of bridges and the principal directions of data are all eigenvector problems.",
+  "intuition": "Most vectors get turned by a matrix. A few special directions are only stretched (or flipped) — they stay on their own line. The stretch factor is the eigenvalue. A pure rotation has no such real direction.",
+  "tour": [
+   "Press <b>Sweep</b> and watch for the moment Ax lines up with x (orange).",
+   "Choose <b>Symmetric</b>: the two eigen-lines are perpendicular.",
+   "Choose <b>Shear</b>: only one eigen-line exists.",
+   "Choose <b>Rotation</b>: eigenvalues are complex and no line is preserved.",
+   "Predict the eigenvalues of [[2,1],[1,2]] before running the cell; then find an eigenvector in the exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}2&1\\\\1&2\\end{bmatrix}$: $\\det(A-\\lambda I)=(2-\\lambda)^2-1=\\lambda^2-4\\lambda+3=(\\lambda-3)(\\lambda-1)$, so $\\lambda=3,1$. For $\\lambda=3$: $(A-3I)x=0$ gives $x=(1,1)$, and indeed $A(1,1)=(3,3)$. For $\\lambda=1$: $x=(1,-1)$. Trace $4=3+1$, determinant $3=3\\cdot1$.",
+  "formal": "$\\lambda$ is an <b>eigenvalue</b> of square $A$ with <b>eigenvector</b> $x\\ne0$ if $Ax=\\lambda x$; equivalently $\\det(A-\\lambda I)=0$ (the <b>characteristic polynomial</b>). $\\sum\\lambda_i=\\operatorname{tr}A$ and $\\prod\\lambda_i=\\det A$. Real matrices can have complex eigenvalues $a\\pm bi$, which act as rotation-and-scaling.",
+  "unlocks": "Diagonalisation: using a full set of eigenvectors to compute powers of a matrix and long-run behaviour."
+ },
+ "diagonalization": {
+  "bridge": "Builds on eigenvectors and change of basis. You need this next because with enough eigenvectors a matrix becomes diagonal, which makes repeated application — long-run behaviour — easy to predict.",
+  "motivation": "Web page ranking, population models and Markov chains (customer churn, weather) apply the same matrix again and again; the dominant eigenvector predicts where they settle.",
+  "intuition": "Write the starting vector as a mix of eigenvectors. Each application of $A$ multiplies each part by its own eigenvalue. After many steps the part with the largest eigenvalue dominates, so the vector lines up with that eigenvector.",
+  "tour": [
+   "Increase the steps k and watch the iterates swing onto the dominant eigen-line.",
+   "Drag x₀ to a different start: the destination direction is the same.",
+   "In the PageRank demo, press Step a few times, then Run 50 steps.",
+   "Toggle a link (click a page, then another) and see the ranking change.",
+   "Run the cells and implement power iteration in the exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}0.9&0.3\\\\0.1&0.7\\end{bmatrix}$ (columns sum to 1). Eigenvalues: trace $1.6$, determinant $0.6$, so $\\lambda=1$ and $0.6$. For $\\lambda=1$: $(A-I)x=0$ gives $-0.1x_1+0.3x_2=0$, $x=(3,1)$, normalised to $(0.75,0.25)$ — the steady state. As $k$ grows, every column of $A^k$ approaches $(0.75,0.25)$.",
+  "formal": "If $A\\in\\mathbb{R}^{n\\times n}$ has $n$ independent eigenvectors (columns of $S$) then $A$ is <b>diagonalisable</b>: $A=S\\Lambda S^{-1}$ with $\\Lambda=\\operatorname{diag}(\\lambda_i)$, and $A^k=S\\Lambda^kS^{-1}$. <b>Power iteration</b> $x_{k+1}=Ax_k/\\|Ax_k\\|$ converges to the eigenvector of the eigenvalue of largest magnitude when it is unique. A <b>Markov matrix</b> (non-negative, columns summing to 1) has eigenvalue 1; its eigenvector is a steady state.",
+  "unlocks": "Symmetric matrices: the best-behaved case, with real eigenvalues and perpendicular eigenvectors."
+ },
+ "spd": {
+  "bridge": "Builds on eigenvalues and dot products. You need this next because the matrices that appear most in data science — built from dot products of data — are symmetric, and for them eigenvectors are always perpendicular.",
+  "motivation": "Matrices of pairwise similarities and the curvature of loss functions are symmetric. Whether they are positive definite decides whether an optimisation problem has a single bowl-shaped minimum.",
+  "intuition": "The number $x^TSx$ is a surface over the plane. If it is a bowl (curves up in every direction) $S$ is positive definite. The eigenvectors point along the bowl’s principal axes and the eigenvalues are the curvatures along them.",
+  "tour": [
+   "Start with a = 2, b = 0.8, c = 1: a bowl (positive definite).",
+   "Raise b until the readout says indefinite: the surface becomes a saddle.",
+   "Find values where it is only semidefinite (one eigenvalue 0): a flat valley.",
+   "Check that the two arrows (eigenvectors) always stay perpendicular.",
+   "Run the spectral-theorem cell, then classify matrices in the exercise."
+  ],
+  "example": "$S=\\begin{bmatrix}2&1\\\\1&2\\end{bmatrix}$: $x^TSx=2x_1^2+2x_1x_2+2x_2^2=(x_1+x_2)^2+x_1^2+x_2^2&gt;0$ for $x\\ne0$, so $S$ is positive definite; eigenvalues $3,1$ with perpendicular eigenvectors $(1,1),(1,-1)$. $\\begin{bmatrix}1&2\\\\2&1\\end{bmatrix}$ has $\\det=-3&lt;0$, eigenvalues $3,-1$: indefinite.",
+  "formal": "<b>Spectral theorem:</b> every real symmetric $S$ can be written $S=Q\\Lambda Q^T$ with $Q$ orthogonal and $\\Lambda$ real diagonal — real eigenvalues, orthonormal eigenvectors. The <b>quadratic form</b> of $S$ is $x^TSx$. $S$ is <b>positive definite</b> if $x^TSx&gt;0$ for all $x\\ne0$ $\\iff$ all $\\lambda_i&gt;0$ $\\iff$ all leading principal minors $&gt;0$ $\\iff$ a <b>Cholesky</b> factorisation $S=LL^T$ exists. <b>Positive semidefinite</b>: $\\ge0$.",
+  "unlocks": "The SVD: extending “rotate–stretch–rotate” to every matrix, not just symmetric ones."
+ },
+ "svd": {
+  "bridge": "Builds on symmetric matrices (the spectral theorem), orthonormal bases (Gram–Schmidt) and the four subspaces. You need this next because it extends the symmetric case to <i>every</i> matrix — including rectangular data tables.",
+  "motivation": "Image and model compression, recommender systems (the Netflix-prize methods), noise removal and the pseudoinverse all rest on the SVD. It is often called the most useful factorisation in applied mathematics.",
+  "intuition": "Every matrix maps the unit circle to an ellipse. Pick input directions that land on the ellipse’s axes: the matrix rotates them, stretches each by a singular value, and rotates again. Keeping only the biggest stretches gives the best simple approximation.",
+  "tour": [
+   "Step the geometry slider from x to Ax: rotate, stretch, rotate.",
+   "In the image demo, set k = 1, 5, 20: watch detail return and the error fall.",
+   "Compare the two error numbers in the readout: they are equal (Eckart–Young).",
+   "Upload your own photo and find the smallest k you find acceptable.",
+   "Run the compression cell and implement rank_k in the exercise."
+  ],
+  "example": "$A=\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix}$: $A^TA=\\begin{bmatrix}25&20\\\\20&25\\end{bmatrix}$ has eigenvalues $45,5$, so $\\sigma_1=\\sqrt{45}\\approx6.708$, $\\sigma_2=\\sqrt5\\approx2.236$ (check: $\\sigma_1\\sigma_2=15=|\\det A|$). The best rank-1 approximation $A_1$ has error $\\|A-A_1\\|_F=\\sigma_2\\approx2.236$.",
+  "formal": "Every $A\\in\\mathbb{R}^{m\\times n}$ has a <b>singular value decomposition</b> $A=U\\Sigma V^T=\\sum_{i=1}^r\\sigma_iu_iv_i^T$ with orthogonal $U,V$ and <b>singular values</b> $\\sigma_1\\ge\\dots\\ge\\sigma_r&gt;0$ ($r=\\operatorname{rank}A$); $\\sigma_i^2$ are the eigenvalues of $A^TA$. The <b>Frobenius norm</b> is $\\|A\\|_F=\\sqrt{\\sum_{ij}A_{ij}^2}=\\sqrt{\\sum\\sigma_i^2}$. <b>Eckart–Young:</b> $A_k=\\sum_{i\\le k}\\sigma_iu_iv_i^T$ minimises $\\|A-B\\|$ over all rank-$k$ $B$, with $\\|A-A_k\\|_F=\\sqrt{\\sum_{i&gt;k}\\sigma_i^2}$ and $\\|A-A_k\\|_2=\\sigma_{k+1}$.",
+  "unlocks": "Centering and covariance: the statistics needed to aim the SVD at data."
+ },
+ "covariance": {
+  "bridge": "Builds on symmetric positive-semidefinite matrices and dot products. You need this next because to find the main directions of variation in data (next section), you first need a matrix that summarises how features vary together.",
+  "motivation": "Finance measures how stocks move together; sensor fusion and Gaussian models need it; normalising features before training (standardisation) is routine in every ML pipeline.",
+  "intuition": "Shift the cloud so its centre is at the origin. Then for any direction, the spread of the shadows of the points along it is a quadratic form of one matrix — the covariance. Its diagonal holds each feature’s variance; off-diagonal entries say whether features rise together.",
+  "tour": [
+   "Drag a point far away and watch the covariance ellipse stretch toward it.",
+   "Toggle centring: the cloud moves to the origin but the covariance does not change.",
+   "Arrange points along a line: the correlation ρ approaches ±1.",
+   "Run the cell and predict whether the eigenvalues are ≥ 0.",
+   "Standardise features in the exercise."
+  ],
+  "example": "Data points $(1,2),(2,4),(3,6)$: mean $(2,4)$; centred rows $(-1,-2),(0,0),(1,2)$. $\\Sigma=\\tfrac12\\begin{bmatrix}2&4\\\\4&8\\end{bmatrix}=\\begin{bmatrix}1&2\\\\2&4\\end{bmatrix}$. Correlation $\\rho=2/\\sqrt{1\\cdot4}=1$: perfectly correlated, and $\\det\\Sigma=0$.",
+  "formal": "For data $X\\in\\mathbb{R}^{n\\times d}$ with mean $\\mu=\\frac1n\\sum_ix_i$, <b>centering</b> gives $X_c=X-\\mathbf{1}\\mu^T$ and the sample <b>covariance</b> is $\\Sigma=\\frac{1}{n-1}X_c^TX_c$: symmetric positive semidefinite, with <b>variances</b> on the diagonal; $w^T\\Sigma w$ is the variance of the projections $X_cw$. <b>Correlation</b> $\\rho_{jk}=\\Sigma_{jk}/\\sqrt{\\Sigma_{jj}\\Sigma_{kk}}\\in[-1,1]$.",
+  "unlocks": "PCA: the eigenvectors of the covariance, which give the best low-dimensional view of data."
+ },
+ "pca": {
+  "bridge": "Builds on the SVD, the covariance matrix and projections. You need this next because it combines them into the most widely used tool for compressing and visualising data.",
+  "motivation": "Data with hundreds of features is hard to look at, slow to model and full of redundancy. PCA finds a few new features that keep most of the information — used for visualisation, compression, noise reduction and as a preprocessing step.",
+  "intuition": "Spin a line through the centre of the cloud until the shadows of the points on it are as spread out as possible — that is the first principal component. The next one is the best direction at right angles to it, and so on.",
+  "tour": [
+   "Lower the spread ratio: PC1 explains more of the variance.",
+   "Rotate the cloud with the angle slider: PC1 follows.",
+   "Toggle projection onto PC1: every point is replaced by its shadow.",
+   "Drag one point far away (an outlier) and watch PC1 swing toward it.",
+   "Run the digits cell (real data, scikit-learn) and implement PCA in the exercise."
+  ],
+  "example": "Centred data $(-2,-1),(0,0),(2,1)$: $\\Sigma=\\tfrac12\\begin{bmatrix}8&4\\\\4&2\\end{bmatrix}=\\begin{bmatrix}4&2\\\\2&1\\end{bmatrix}$, eigenvalues $5$ and $0$. PC1 $=(2,1)/\\sqrt5$ explains 100% of the variance; the 1-D scores are $(-\\sqrt5,0,\\sqrt5)$.",
+  "formal": "<b>Principal component analysis</b> (<b>PCA</b>): with centred data $X_c$ and covariance $\\Sigma=Q\\Lambda Q^T$ (eigenvalues descending), the <b>principal components</b> are the columns $q_i$; $\\lambda_i$ is the variance along $q_i$. Equivalently, if $X_c=U\\Sigma_sV^T$ then $q_i=v_i$ and $\\lambda_i=\\sigma_i^2/(n-1)$. The scores are $Z=X_cQ_k$; $q_1$ maximises $w^T\\Sigma w$ over unit $w$.",
+  "unlocks": "Gradients and Jacobians: the calculus needed to <i>learn</i> parameters rather than compute them in closed form."
+ },
+ "gradients": {
+  "bridge": "Builds on matrix multiplication and dot products. You need this next because learning means adjusting parameters to reduce an error, and the gradient tells you which way to adjust them.",
+  "motivation": "Every modern ML model is trained by computing derivatives of a loss with respect to millions of parameters. Libraries like PyTorch do it automatically, but reading their errors and designing models requires knowing the shapes of these derivatives.",
+  "intuition": "Zoom in on a smooth function and it looks linear. For a function returning one number, that local linear behaviour is a vector (the gradient) pointing uphill. For a function returning a vector, it is a matrix (the Jacobian). Chaining functions chains these local linear maps — matrix multiplication.",
+  "tour": [
+   "Set n = 3, h = 4, m = 2 and read the Jacobian shapes; check the inner dimensions match.",
+   "Set m = 1: the readout shows the gradient flowing backwards through transposes.",
+   "Run the cell: numerical Jacobians confirm J_g J_f = J_(g∘f).",
+   "Before running, predict the shape of the gradient with respect to W.",
+   "Compute it in the exercise and compare with finite differences."
+  ],
+  "example": "$f(x_1,x_2)=x_1^2+3x_1x_2$: $\\nabla f=(2x_1+3x_2,\\;3x_1)$, so at $(1,2)$ it is $(8,3)$. $g(x)=(x_1x_2,\\;x_1+x_2)$ has Jacobian $\\begin{bmatrix}x_2&x_1\\\\1&1\\end{bmatrix}$, which at $(1,2)$ is $\\begin{bmatrix}2&1\\\\1&1\\end{bmatrix}$.",
+  "formal": "For $f:\\mathbb{R}^n\\to\\mathbb{R}$, the <b>gradient</b> $\\nabla f=(\\partial f/\\partial x_1,\\dots,\\partial f/\\partial x_n)$. For $g:\\mathbb{R}^n\\to\\mathbb{R}^m$, the <b>Jacobian</b> $J_g\\in\\mathbb{R}^{m\\times n}$ has $(J_g)_{ij}=\\partial g_i/\\partial x_j$ and $g(x+\\delta)\\approx g(x)+J_g\\delta$. <b>Chain rule:</b> $J_{g\\circ f}(x)=J_g(f(x))\\,J_f(x)$. The <b>Hessian</b> $\\nabla^2f$ ($n\\times n$, symmetric for smooth $f$) holds second derivatives. Evaluating the chain right-to-left, one vector at a time, is <b>reverse-mode differentiation</b>.",
+  "unlocks": "Gradient descent: following the negative gradient downhill, and why eigenvalues set the step size."
+ },
+ "calculus": {
+  "bridge": "Builds on gradients and Hessians, positive definite matrices and least squares. You need this next because it turns gradients into an algorithm — gradient descent — and explains its speed using eigenvalues.",
+  "motivation": "Gradient descent and its variants (momentum, Adam) train essentially every modern ML model. Choosing the learning rate badly makes training diverge or crawl; the reason is linear algebra.",
+  "intuition": "Stand on a hillside, step a little in the steepest-downhill direction, repeat. In a round bowl you head straight to the bottom; in a long narrow valley you bounce between the walls, and too big a step overshoots further each time.",
+  "tour": [
+   "Drag the start point and watch the path to the minimum (green dot).",
+   "Raise η past 2/λ_max (shown in the readout): the path diverges.",
+   "Increase the curvature A₁₁: the bowl narrows, κ grows and the path zig-zags.",
+   "Run the gradient-check cell and compare analytic with numerical gradients.",
+   "Implement gradient descent for least squares in the exercise."
+  ],
+  "example": "Minimise $f(x)=\\tfrac12x^TAx-b^Tx$ with $A=\\begin{bmatrix}2&0\\\\0&1\\end{bmatrix}$, $b=(2,1)$: $\\nabla f=Ax-b$, minimum $x^*=(1,1)$. From $x_0=(0,0)$ with $\\eta=0.5$: $x_1=x_0-0.5(Ax_0-b)=(1,0.5)$; $x_2=(1,0.75)$. The first coordinate converges in one step because $1-\\eta\\cdot2=0$; stability needs $\\eta&lt;2/\\lambda_{max}=1$.",
+  "formal": "<b>Gradient descent:</b> $x_{k+1}=x_k-\\eta\\nabla f(x_k)$ with <b>learning rate</b> $\\eta&gt;0$. For $f(x)=\\tfrac12x^TAx-b^Tx$ with $A$ symmetric positive definite, $\\nabla f=Ax-b$, the minimiser is $x^*=A^{-1}b$, and the error obeys $x_{k+1}-x^*=(I-\\eta A)(x_k-x^*)$; it converges iff $0&lt;\\eta&lt;2/\\lambda_{max}$, at a rate governed by $\\kappa=\\lambda_{max}/\\lambda_{min}$. Useful gradients: $\\nabla(b^Tx)=b$, $\\nabla(x^TAx)=(A+A^T)x$, $\\nabla\\|Ax-b\\|^2=2A^T(Ax-b)$.",
+  "unlocks": "Capstone: linear regression, putting least squares, inverses and gradient descent together on data."
+ },
+ "ml-regression": {
+  "bridge": "Builds on least squares, gradient descent and inverses. You need this next because it is the first complete machine-learning model: data → design matrix → fitted parameters → predictions, with overfitting and regularisation.",
+  "motivation": "Predicting house prices, demand, or a patient’s response from measurements; and as a building block inside larger models. It is also the cleanest place to see overfitting and how regularisation fixes it.",
+  "intuition": "Turn each input into a row of features (1, x, x², …) — the model is a weighted sum of these columns. Least squares picks the weights. Too many flexible features let the curve chase the noise; ridge regularisation pulls the weights toward zero to keep it smooth.",
+  "tour": [
+   "Increase the degree from 1 to 12 and watch the training error fall while the curve gets wild.",
+   "Raise ridge λ and watch the wiggles disappear.",
+   "Press New noisy data: high-degree fits change drastically (high variance).",
+   "Run the train/test cell and find the degree with the lowest test error.",
+   "Implement ridge in the exercise."
+  ],
+  "example": "Ridge with one feature: $X=(1,2)^T$, $y=(2,4)$, $\\lambda=1$: $\\hat\\theta=\\frac{X^Ty}{X^TX+\\lambda}=\\frac{10}{5+1}\\approx1.667$ versus the unregularised $10/5=2$ — shrunk toward 0.",
+  "formal": "<b>Linear regression</b> models $y\\approx X\\theta$ with a <b>design matrix</b> $X\\in\\mathbb{R}^{n\\times p}$ (rows = examples, columns = features). The least-squares estimate is $\\hat\\theta=(X^TX)^{-1}X^Ty$; <b>ridge regression</b> uses $\\hat\\theta_\\lambda=(X^TX+\\lambda I)^{-1}X^Ty$, which exists for every $\\lambda&gt;0$. <b>Overfitting</b>: low training error but high error on new data.",
+  "unlocks": "Batches and broadcasting: the array shapes needed to run models on many examples at once."
+ },
+ "batches": {
+  "bridge": "Builds on matrix multiplication and on Jacobian shapes (gradients). You need this next because real code never processes one example at a time; it stacks a batch into a matrix, and most bugs are shape bugs.",
+  "motivation": "Training loops in PyTorch, JAX or NumPy push batches of 32–4096 examples through each layer at once, because one big matrix product is far faster than many small ones.",
+  "intuition": "Stack examples as rows. Multiplying the stack by a weight matrix transforms every row at once. A bias vector is added to every row by <b>broadcasting</b>: NumPy pretends it was copied down the rows without actually copying it.",
+  "tour": [
+   "Change batch n, features d and units k and watch the shapes line up.",
+   "Note that b keeps shape (k,) and is stretched across the n rows.",
+   "Run the broadcasting cell; predict which addition raises an error.",
+   "Fix the softmax shape bug in the exercise.",
+   "Try your fixed function on a single row (shape (1, k)) to check it still works."
+  ],
+  "example": "$X=\\begin{bmatrix}1&2\\\\3&4\\\\5&6\\end{bmatrix}$ $(3\\times2)$, $W=\\begin{bmatrix}1&0\\\\0&1\\end{bmatrix}$, $b=(10,20)$: $XW+b=\\begin{bmatrix}11&22\\\\13&24\\\\15&26\\end{bmatrix}$. Adding a length-3 vector instead fails: shapes $(3,2)$ and $(3,)$ do not align from the right. The <b>softmax</b> of a row $z$ is $e^{z_j}/\\sum_le^{z_l}$; for $(0,\\ln3)$ it is $(0.25,0.75)$.",
+  "formal": "A <b>batch</b> is a matrix $X\\in\\mathbb{R}^{n\\times d}$ of $n$ examples. A dense layer computes $XW+\\mathbf{1}b^T$ with $W\\in\\mathbb{R}^{d\\times k}$, $b\\in\\mathbb{R}^k$. NumPy <b>broadcasting</b>: align shapes from the right; each pair of dimensions must be equal or one of them 1, and size-1 dimensions are stretched. <b>Softmax</b> of $z\\in\\mathbb{R}^k$: $\\operatorname{softmax}(z)_j=e^{z_j}/\\sum_le^{z_l}$ (subtract $\\max z$ first for stability).",
+  "unlocks": "Capstone: a neural-network layer, adding a non-linearity to the batched matrix product."
+ },
+ "ml-nn": {
+  "bridge": "Builds on batched matrix products, linear maps (and why ReLU is not one) and gradient descent. You need this next because a neural network is exactly these pieces stacked, and training it is the chain rule in matrix form.",
+  "motivation": "Neural networks power image recognition, speech, and language models. Underneath, each layer is a matrix product plus a simple non-linear function, trained by gradient descent.",
+  "intuition": "A linear layer can only rotate, stretch and shear the plane — lines stay straight. Stacking linear layers still gives one linear map. Adding ReLU after each layer folds the plane, so stacked layers can bend space enough to pull apart classes that no straight line separates.",
+  "tour": [
+   "Choose <b>two stacked linear layers</b>: the readout shows the single equivalent matrix W₂W₁.",
+   "Switch to ReLU and slide <b>morph</b> from 0 to 1: the grid folds.",
+   "Edit W so the inner ring and outer ring separate.",
+   "Run the collapse cell, then the 2-layer training cell; watch accuracy rise.",
+   "Implement the dense forward pass in the exercise."
+  ],
+  "example": "One input $x=(1,-2)$, $W=\\begin{bmatrix}1&1\\\\2&-1\\end{bmatrix}$, $b=(0.5,-1)$: $Wx+b=(1-2+0.5,\\;2+2-1)=(-0.5,3)$ and ReLU gives $h=(0,3)$. Two linear layers $W_2(W_1x)$ with $W_1=\\begin{bmatrix}1&0\\\\0&2\\end{bmatrix}$, $W_2=\\begin{bmatrix}0&1\\\\1&0\\end{bmatrix}$ equal the single matrix $W_2W_1=\\begin{bmatrix}0&2\\\\1&0\\end{bmatrix}$.",
+  "formal": "A dense <b>layer</b> computes $h=\\sigma(Wx+b)$ where $\\sigma$ is an <b>activation</b> such as ReLU or $\\tanh$ applied entry-wise; for a batch, $H=\\sigma(XW^T+\\mathbf{1}b^T)$. A <b>neural network</b> composes layers. Without activations the composition is a single affine map. <b>Backpropagation</b> is reverse-mode differentiation applied layer by layer; for one layer: with $z=Wx+b$, $\\partial L/\\partial W=(\\partial L/\\partial z)x^T$ and $\\partial L/\\partial x=W^T(\\partial L/\\partial z)$.",
+  "unlocks": "Capstone: embeddings and attention — the matrix products inside transformers."
+ },
+ "ml-attention": {
+  "bridge": "Builds on dot products and cosine similarity, softmax (batches) and neural-network layers. You need this next because attention — the core of transformers and large language models — is just these pieces arranged so tokens can exchange information.",
+  "motivation": "Chatbots, translation systems and code assistants are transformers. Each layer lets every word decide which other words matter to it, using dot products between learned vectors.",
+  "intuition": "Each token asks a question (query), advertises what it has (key), and offers content (value). Dot products score how well each query matches each key; softmax turns the scores into percentages; each token’s output is the weighted average of the values.",
+  "tour": [
+   "Set W_Q = W_K = I: attention follows embedding similarity (compare the two heatmaps).",
+   "Lower the temperature: each row of attention becomes sharper (closer to one-hot).",
+   "Open the X editor and change “cat” to look like “mat”: watch their attention increase.",
+   "Run the from-scratch cell and verify every row sums to 1.",
+   "Implement scaled dot-product attention in the exercise."
+  ],
+  "example": "Two tokens with $Q=K=\\begin{bmatrix}1&0\\\\0&1\\end{bmatrix}$, $d=2$: scores $QK^T/\\sqrt2=\\begin{bmatrix}0.707&0\\\\0&0.707\\end{bmatrix}$. Row 1 softmax: $(e^{0.707},1)/(e^{0.707}+1)=(0.670,0.330)$. With $V=\\begin{bmatrix}10&0\\\\0&10\\end{bmatrix}$, token 1’s output is $(6.70,3.30)$.",
+  "formal": "Given token embeddings $X\\in\\mathbb{R}^{T\\times d}$ and learned $W_Q,W_K,W_V$: queries $Q=XW_Q$, keys $K=XW_K$, values $V=XW_V$, and <b>scaled dot-product attention</b> $\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\!\\big(QK^T/\\sqrt{d}\\big)V$ with softmax applied to each row. A <b>transformer</b> layer combines attention with a neural-network layer.",
+  "unlocks": "The rest of machine learning: you can now read the linear algebra in research papers and library code. Revisit the concept map to review any link."
+ }
+}

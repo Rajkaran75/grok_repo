@@ -1,0 +1,7 @@
+{
+  "name": "linalg-lab-tests",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests for Linear Algebra Lab (Playwright + Lighthouse)",
+  "devDependencies": { "playwright": "^1.57.0", "lighthouse": "^12.0.0" }
+}

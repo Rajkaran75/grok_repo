@@ -1,0 +1,870 @@
+[
+ {
+  "term": "dot product",
+  "intro": "dot",
+  "text": [
+   "\\bdot products?\\b",
+   "inner products?"
+  ],
+  "code": [
+   "\\bnp\\.dot\\b",
+   "\\.dot\\("
+  ]
+ },
+ {
+  "term": "cosine similarity",
+  "intro": "dot",
+  "text": [
+   "\\bcosine\\b",
+   "\\bcos\\s*θ",
+   "\\\\cos\\\\theta"
+  ],
+  "code": []
+ },
+ {
+  "term": "orthogonal / perpendicular vectors",
+  "intro": "dot",
+  "text": [
+   "\\borthogonal\\b(?! matri)",
+   "\\bperpendicular\\b",
+   "\\\\perp\\b",
+   "⟂|⊥"
+  ],
+  "code": []
+ },
+ {
+  "term": "orthonormal",
+  "intro": "dot",
+  "text": [
+   "\\borthonormal\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "projection",
+  "intro": "dot",
+  "text": [
+   "\\bproject(ion|ions|ed|ing|s)?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "vector space",
+  "intro": "axioms",
+  "text": [
+   "\\bvector spaces?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "subspace",
+  "intro": "axioms",
+  "text": [
+   "\\bsubspaces?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "axiom",
+  "intro": "axioms",
+  "text": [
+   "\\baxioms?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "field (of scalars)",
+  "intro": "axioms",
+  "text": [
+   "\\bfields?\\b(?! of view)"
+  ],
+  "code": []
+ },
+ {
+  "term": "matrix",
+  "intro": "span",
+  "text": [
+   "\\bmatri(x|ces)\\b"
+  ],
+  "code": [
+   "np\\.array\\(\\s*\\[\\s*\\["
+  ]
+ },
+ {
+  "term": "span",
+  "intro": "span",
+  "text": [
+   "\\bspan(s|ned|ning)?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "basis",
+  "intro": "basis",
+  "text": [
+   "\\bbas(is|es)\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "linear independence",
+  "intro": "span",
+  "text": [
+   "\\blinearly (in)?dependent\\b",
+   "\\b(in)?dependen(t|ce)\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "dimension",
+  "intro": "vectors",
+  "text": [
+   "\\bdimensions?\\b",
+   "\\bdimensional\\b",
+   "\\\\dim\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "rank",
+  "intro": "basis",
+  "text": [
+   "\\brank\\s*(of|=|\\d|r\\b|k\\b|\\$)",
+   "\\bfull[- ]rank\\b",
+   "\\brank-",
+   "\\\\operatorname\\{rank\\}",
+   "\\bRank \\d",
+   "\\bthe rank\\b"
+  ],
+  "code": [
+   "matrix_rank"
+  ]
+ },
+ {
+  "term": "linear map / transformation",
+  "intro": "linear-maps",
+  "text": [
+   "\\blinear (map|maps|transformation|transformations|function)\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "ReLU",
+  "intro": "linear-maps",
+  "text": [
+   "\\brelu\\b"
+  ],
+  "code": [
+   "np\\.maximum\\(\\s*0"
+  ]
+ },
+ {
+  "term": "shear",
+  "intro": "linear-maps",
+  "text": [
+   "\\bshears?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "affine",
+  "intro": "linear-maps",
+  "text": [
+   "\\baffine\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "matrix multiplication",
+  "intro": "matmul",
+  "text": [
+   "\\bmatrix (multiplication|product)s?\\b",
+   "\\bcomposition\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "matrix–vector product (@)",
+  "intro": "span",
+  "text": [
+   "\\bmatrix[- –]vector product"
+  ],
+  "code": [
+   "@"
+  ]
+ },
+ {
+  "term": "identity matrix",
+  "intro": "matmul",
+  "text": [
+   "(?<!additive )(?<!multiplicative )(?<!scalar )\\bidentity( matrix)?\\b"
+  ],
+  "code": [
+   "np\\.eye\\("
+  ]
+ },
+ {
+  "term": "transpose",
+  "intro": "vectors",
+  "text": [
+   "\\btranspose[sd]?\\b",
+   "\\^T\\b",
+   "\\^\\{T\\}",
+   "ᵀ"
+  ],
+  "code": [
+   "\\.T\\b",
+   "np\\.transpose"
+  ]
+ },
+ {
+  "term": "symmetric matrix",
+  "intro": "matmul",
+  "text": [
+   "\\bsymmetric\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "commutative",
+  "intro": "axioms",
+  "text": [
+   "\\bcommut(e|es|ative|ativity)\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "Gaussian elimination",
+  "intro": "systems",
+  "text": [
+   "\\belimination\\b",
+   "\\bgaussian elimination\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "pivot",
+  "intro": "systems",
+  "text": [
+   "\\bpivots?\\b",
+   "\\bpivoting\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "LU factorisation",
+  "intro": "systems",
+  "text": [
+   "\\bLU\\b"
+  ],
+  "code": [
+   "lu_factor|linalg\\.lu\\b|scipy\\.linalg import lu"
+  ]
+ },
+ {
+  "term": "singular (matrix)",
+  "intro": "systems",
+  "text": [
+   "\\bsingular\\b(?! value)",
+   "\\bnon-?singular\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "back substitution",
+  "intro": "systems",
+  "text": [
+   "\\bback[- ]substitut"
+  ],
+  "code": []
+ },
+ {
+  "term": "permutation matrix",
+  "intro": "systems",
+  "text": [
+   "\\bpermutation\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "determinant",
+  "intro": "determinant",
+  "text": [
+   "\\bdeterminants?\\b",
+   "\\bdet\\b",
+   "\\\\det\\b"
+  ],
+  "code": [
+   "linalg\\.det\\b"
+  ]
+ },
+ {
+  "term": "orientation",
+  "intro": "determinant",
+  "text": [
+   "\\borientation\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "inverse matrix",
+  "intro": "inverse",
+  "text": [
+   "\\binvertib",
+   "\\bnon-invertib",
+   "\\binverse (matri|map|transformation)",
+   "\\bmatrix inverse",
+   "\\^\\{-1\\}",
+   "⁻¹"
+  ],
+  "code": [
+   "linalg\\.inv\\b"
+  ]
+ },
+ {
+  "term": "condition number",
+  "intro": "numerics",
+  "text": [
+   "\\bcondition number\\b",
+   "\\bconditioning\\b",
+   "\\bill-conditioned\\b",
+   "\\\\kappa\\b",
+   "κ"
+  ],
+  "code": [
+   "linalg\\.cond\\b"
+  ]
+ },
+ {
+  "term": "floating point",
+  "intro": "numerics",
+  "text": [
+   "\\bfloating[- ]point\\b",
+   "\\bmachine epsilon\\b",
+   "\\bround(ing|off)\\b"
+  ],
+  "code": [
+   "np\\.finfo"
+  ]
+ },
+ {
+  "term": "null space",
+  "intro": "subspaces",
+  "text": [
+   "\\bnull ?spaces?\\b",
+   "\\bnullspace\\b",
+   "\\bkernel\\b",
+   "\\bnullity\\b"
+  ],
+  "code": [
+   "null_space"
+  ]
+ },
+ {
+  "term": "column space",
+  "intro": "subspaces",
+  "text": [
+   "\\bcolumn spaces?\\b",
+   "\\bC\\(A\\)"
+  ],
+  "code": []
+ },
+ {
+  "term": "row space",
+  "intro": "subspaces",
+  "text": [
+   "\\brow spaces?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "left null space",
+  "intro": "subspaces",
+  "text": [
+   "\\bleft null"
+  ],
+  "code": []
+ },
+ {
+  "term": "rank–nullity",
+  "intro": "subspaces",
+  "text": [
+   "\\brank[–-]nullity\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "projection matrix",
+  "intro": "projection",
+  "text": [
+   "\\bprojection matri"
+  ],
+  "code": []
+ },
+ {
+  "term": "least squares",
+  "intro": "least-squares",
+  "text": [
+   "\\bleast[- ]squares\\b"
+  ],
+  "code": [
+   "lstsq"
+  ]
+ },
+ {
+  "term": "normal equations",
+  "intro": "least-squares",
+  "text": [
+   "\\bnormal equations?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "residual",
+  "intro": "least-squares",
+  "text": [
+   "\\bresiduals?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "pseudoinverse",
+  "intro": "least-squares",
+  "text": [
+   "\\bpseudo-?inverse\\b",
+   "A\\^\\+|A\\^\\{\\+\\}"
+  ],
+  "code": [
+   "linalg\\.pinv"
+  ]
+ },
+ {
+  "term": "ridge / regularisation",
+  "intro": "least-squares",
+  "text": [
+   "\\bridge\\b",
+   "\\bregulari[sz]"
+  ],
+  "code": []
+ },
+ {
+  "term": "Gram–Schmidt",
+  "intro": "gram-schmidt",
+  "text": [
+   "\\bgram[–-]schmidt\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "QR factorisation",
+  "intro": "gram-schmidt",
+  "text": [
+   "\\bQR\\b"
+  ],
+  "code": [
+   "linalg\\.qr\\b"
+  ]
+ },
+ {
+  "term": "orthogonal matrix",
+  "intro": "gram-schmidt",
+  "text": [
+   "\\borthogonal matri"
+  ],
+  "code": []
+ },
+ {
+  "term": "change of basis",
+  "intro": "change-basis",
+  "text": [
+   "\\bchange of basis\\b",
+   "\\bchange-of-basis\\b",
+   "B\\^\\{-1\\}AB"
+  ],
+  "code": []
+ },
+ {
+  "term": "similar matrices",
+  "intro": "change-basis",
+  "text": [
+   "\\bsimilar matri",
+   "\\bsimilarity transform"
+  ],
+  "code": []
+ },
+ {
+  "term": "trace",
+  "intro": "change-basis",
+  "text": [
+   "\\btrace\\b(?! out)",
+   "\\\\operatorname\\{tr\\}"
+  ],
+  "code": [
+   "np\\.trace"
+  ]
+ },
+ {
+  "term": "eigenvalue / eigenvector",
+  "intro": "eigen",
+  "text": [
+   "\\beigen\\w*"
+  ],
+  "code": [
+   "linalg\\.eig\\w*",
+   "\\beigh?\\b"
+  ]
+ },
+ {
+  "term": "characteristic polynomial",
+  "intro": "eigen",
+  "text": [
+   "\\bcharacteristic polynomial\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "diagonalisation",
+  "intro": "diagonalization",
+  "text": [
+   "\\bdiagonali[sz]"
+  ],
+  "code": []
+ },
+ {
+  "term": "power iteration",
+  "intro": "diagonalization",
+  "text": [
+   "\\bpower (iteration|method)\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "Markov matrix",
+  "intro": "diagonalization",
+  "text": [
+   "\\bmarkov\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "PageRank",
+  "intro": "diagonalization",
+  "text": [
+   "\\bpagerank\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "steady state",
+  "intro": "diagonalization",
+  "text": [
+   "\\bsteady[- ]state\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "spectral theorem",
+  "intro": "spd",
+  "text": [
+   "\\bspectral theorem\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "positive definite",
+  "intro": "spd",
+  "text": [
+   "\\bpositive (semi)?definite\\b",
+   "\\bsemidefinite\\b",
+   "\\bindefinite\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "quadratic form",
+  "intro": "spd",
+  "text": [
+   "\\bquadratic forms?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "Cholesky",
+  "intro": "spd",
+  "text": [
+   "\\bcholesky\\b"
+  ],
+  "code": [
+   "linalg\\.cholesky"
+  ]
+ },
+ {
+  "term": "singular value decomposition",
+  "intro": "svd",
+  "text": [
+   "\\bsvd\\b",
+   "\\bsingular values?\\b",
+   "\\bsingular vectors?\\b",
+   "\\\\sigma_"
+  ],
+  "code": [
+   "linalg\\.svd\\b",
+   "\\bsvd\\("
+  ]
+ },
+ {
+  "term": "Frobenius norm",
+  "intro": "svd",
+  "text": [
+   "\\bfrobenius\\b",
+   "\\\\\\|_F"
+  ],
+  "code": [
+   "'fro'"
+  ]
+ },
+ {
+  "term": "Eckart–Young",
+  "intro": "svd",
+  "text": [
+   "\\beckart"
+  ],
+  "code": []
+ },
+ {
+  "term": "low-rank approximation",
+  "intro": "svd",
+  "text": [
+   "\\blow[- ]rank\\b",
+   "\\brank-k\\b",
+   "\\brank-\\$?k"
+  ],
+  "code": []
+ },
+ {
+  "term": "covariance",
+  "intro": "covariance",
+  "text": [
+   "\\bcovariances?\\b"
+  ],
+  "code": [
+   "np\\.cov\\b"
+  ]
+ },
+ {
+  "term": "centering",
+  "intro": "covariance",
+  "text": [
+   "\\bcent(er|re)(ing|d)\\b",
+   "\\bcentring\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "correlation",
+  "intro": "covariance",
+  "text": [
+   "\\bcorrelat(ion|ed)\\b"
+  ],
+  "code": [
+   "np\\.corrcoef"
+  ]
+ },
+ {
+  "term": "variance",
+  "intro": "covariance",
+  "text": [
+   "\\bvariances?\\b"
+  ],
+  "code": [
+   "np\\.var\\b",
+   "\\.var\\("
+  ]
+ },
+ {
+  "term": "principal component analysis",
+  "intro": "pca",
+  "text": [
+   "\\bPCA\\b",
+   "\\bprincipal components?\\b",
+   "\\bexplained variance\\b"
+  ],
+  "code": [
+   "\\bPCA\\("
+  ]
+ },
+ {
+  "term": "gradient",
+  "intro": "gradients",
+  "text": [
+   "\\bgradients?\\b",
+   "\\\\nabla",
+   "∇"
+  ],
+  "code": []
+ },
+ {
+  "term": "Jacobian",
+  "intro": "gradients",
+  "text": [
+   "\\bjacobians?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "chain rule",
+  "intro": "gradients",
+  "text": [
+   "\\bchain rule\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "partial derivative",
+  "intro": "gradients",
+  "text": [
+   "\\bpartial derivatives?\\b",
+   "\\\\partial"
+  ],
+  "code": []
+ },
+ {
+  "term": "Hessian",
+  "intro": "gradients",
+  "text": [
+   "\\bhessians?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "gradient descent",
+  "intro": "calculus",
+  "text": [
+   "\\bgradient descent\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "learning rate",
+  "intro": "calculus",
+  "text": [
+   "\\blearning rates?\\b",
+   "\\\\eta\\b",
+   "η"
+  ],
+  "code": []
+ },
+ {
+  "term": "overfitting",
+  "intro": "ml-regression",
+  "text": [
+   "\\boverfit(ting|s)?\\b",
+   "\\bgenerali[sz]ation\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "design matrix",
+  "intro": "ml-regression",
+  "text": [
+   "\\bdesign matri"
+  ],
+  "code": []
+ },
+ {
+  "term": "batch",
+  "intro": "batches",
+  "text": [
+   "\\bbatch(es)?\\b",
+   "\\bmini-?batch"
+  ],
+  "code": []
+ },
+ {
+  "term": "broadcasting",
+  "intro": "batches",
+  "text": [
+   "\\bbroadcast(ing|s)?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "softmax",
+  "intro": "batches",
+  "text": [
+   "\\bsoftmax\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "dense layer",
+  "intro": "batches",
+  "text": [
+   "\\bdense layers?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "neural network",
+  "intro": "ml-nn",
+  "text": [
+   "\\bneural (net|network|networks)\\b",
+   "\\bneurons?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "activation function",
+  "intro": "ml-nn",
+  "text": [
+   "\\bactivations?\\b",
+   "\\btanh\\b"
+  ],
+  "code": [
+   "np\\.tanh"
+  ]
+ },
+ {
+  "term": "backpropagation",
+  "intro": "ml-nn",
+  "text": [
+   "\\bbackprop(agation)?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "attention",
+  "intro": "ml-attention",
+  "text": [
+   "\\battention\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "transformer",
+  "intro": "ml-attention",
+  "text": [
+   "\\btransformers?\\b"
+  ],
+  "code": []
+ },
+ {
+  "term": "query / key / value",
+  "intro": "ml-attention",
+  "text": [
+   "\\bquer(y|ies),? keys?\\b",
+   "\\bkeys and values\\b",
+   "(?-i:W_Q|W_K|W_V)",
+   "QK\\^T"
+  ],
+  "code": []
+ },
+ {
+  "term": "token",
+  "intro": "ml-attention",
+  "text": [
+   "\\btokens?\\b"
+  ],
+  "code": []
+ }
+]
