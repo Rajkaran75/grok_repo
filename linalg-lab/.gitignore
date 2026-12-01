@@ -1,3 +1,4 @@
+# Published by .github/workflows/linalg-pages.yml
 node_modules/
 tests/node_modules/
 *.log
