@@ -471,13 +471,16 @@ from scipy.linalg import null_space as scipy_null_space   # SciPy's ready-made r
 null = scipy_null_space(A); print("null space basis:", np.round(null.ravel(), 4))
 print("A @ null ~ 0:", np.round(A @ null, 10).ravel())
 print("row 3 · null vector =", round(float(A[2] @ null[:, 0]), 12), "(row space ⟂ null space)")` },
-    { id: 'sub-ex', title: 'A basis for the null space', prompt: String.raw`Write <code>null_space(A, tol=1e-10)</code> returning a matrix whose columns form an orthonormal basis of $N(A)$. Hint: rows of $V^T$ from the SVD whose singular values are (numerically) zero.`, code: String.raw`import numpy as np
+    { id: 'sub-ex', title: 'A basis for the null space', prompt: String.raw`Write <code>null_space(A, tol=1e-10)</code> returning a matrix whose columns form a basis of $N(A)$. Any valid basis is accepted — the columns need not be orthonormal. Hint: reduce $A$ to reduced row-echelon form, then build one basis vector per free variable (set that free variable to 1 and the others to 0, and solve for the pivot variables).`, code: String.raw`import numpy as np
 def null_space(A, tol=1e-10):
     # your code here
     pass
 `, solution: String.raw`import numpy as np
 def null_space(A, tol=1e-10):
     # reduced row-echelon form by elimination, then one basis vector per free variable
+    # Note: this RREF basis is valid but NOT orthonormal (its columns are not unit-length
+    # or mutually orthogonal). For an orthonormal basis, take the rows of V^T from the SVD
+    # whose singular values are (numerically) zero — see L21.
     R = np.array(A, dtype=float); m, n = R.shape; piv = []; row = 0
     for c in range(n):
         if row == m: break
@@ -496,7 +499,8 @@ def null_space(A, tol=1e-10):
 `, check: String.raw`import numpy as np
 A = np.array([[1., 2., 3.], [2., 4., 6.]])
 N = null_space(A); assert N.shape == (3, 2), N.shape
-assert np.allclose(A @ N, 0) and np.allclose(N.T @ N, np.eye(2))
+assert np.allclose(A @ N, 0), "columns must lie in N(A)"
+assert np.linalg.matrix_rank(N) == N.shape[1], "columns must be independent"
 print("dim N(A) =", N.shape[1], "= n - rank =", 3 - np.linalg.matrix_rank(A))` },
   ],
   quiz: [
