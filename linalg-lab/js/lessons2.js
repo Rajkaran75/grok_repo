@@ -1,7 +1,7 @@
 /* Lesson content, part 2: geometry, decompositions, calculus, ML capstones. */
 LA.LESSONS.push(
 {
-  id: 'dot', part: 'p3', title: 'Dot products, norms & orthogonality', minutes: 20, prereqs: ['vectors', 'linear-maps'], ml: ['Cosine similarity / retrieval', 'Linear classifiers wᵀx + b', 'Attention scores', 'Regularisation norms (L1, L2)'],
+  id: 'dot', part: 'p3', title: 'Dot products, norms & orthogonality', minutes: 20, prereqs: ['vectors'], ml: ['Cosine similarity / retrieval', 'Linear classifiers wᵀx + b', 'Attention scores', 'Regularisation norms (L1, L2)'],
   summary: 'a·b = Σaᵢbᵢ = ‖a‖‖b‖cos θ measures alignment. Zero means perpendicular. Norms measure size.',
   body: String.raw`
 $$a\cdot b=a^Tb=\sum_i a_ib_i=\|a\|\,\|b\|\cos\theta,\qquad \|a\|=\sqrt{a^Ta},\qquad \cos\theta=\frac{a^Tb}{\|a\|\|b\|}.$$
@@ -307,14 +307,16 @@ with $U,V$ orthogonal. $v_i$ are eigenvectors of $A^TA$, $u_i$ of $AA^T$, and $\
 <h3>Image compression with a rank slider</h3>
 <p>A grayscale image is a matrix. Keeping only the top $k$ terms $\sigma_iu_iv_i^T$ gives $A_k$, the <b>best</b> rank-$k$ approximation (Eckart–Young): no other rank-$k$ matrix is closer in Frobenius or spectral norm. The error is exactly the energy in the discarded singular values. (Computed live in your browser with a one-sided Jacobi SVD; upload your own picture.)</p>
 <div data-widget="svdImage"></div>
-<ul><li>$\operatorname{rank}A$ = number of non-zero $\sigma_i$; $\|A\|_2=\sigma_1$; $\|A\|_F^2=\sum\sigma_i^2$; condition number $\sigma_1/\sigma_n$.</li>
+<ul><li>$\operatorname{rank}A$ = number of non-zero $\sigma_i$; $\|A\|_2=\sigma_1$; $\|A\|_F^2=\sum\sigma_i^2$; condition number $\sigma_1/\sigma_{\min}$ (smallest *nonzero* singular value; $\sigma_1/\sigma_r$ where $r=\operatorname{rank}A$).</li>
 <li>Pseudo-inverse $A^+=V\Sigma^+U^T$ gives the minimum-norm least-squares solution $x=A^+b$.</li>
 <li>The four fundamental subspaces come straight out: first $r$ columns of $U$ span $C(A)$, last $n-r$ columns of $V$ span $N(A)$.</li></ul>`,
   cells: [
     { title: 'SVD compression in NumPy (with a plot)', code: String.raw`import numpy as np
 import matplotlib.pyplot as plt
+r = np.random.default_rng(0)
 y, x = np.mgrid[0:64, 0:64] / 64
 img = (np.sin(8 * x) * np.cos(5 * y) > 0).astype(float) * 0.6 + 0.4 * x   # a synthetic picture
+img = img + 0.05 * r.normal(size=img.shape)   # small noise: genuinely full rank, so higher k keeps adding detail
 U, s, Vt = np.linalg.svd(img)
 fig, ax = plt.subplots(1, 4, figsize=(9, 2.4))
 for a, k in zip(ax, [1, 3, 8, 64]):
@@ -322,7 +324,8 @@ for a, k in zip(ax, [1, 3, 8, 64]):
     a.imshow(Ak, cmap="gray"); a.set_title(f"k={k}"); a.axis("off")
 plt.tight_layout()
 k = 8; err = np.linalg.norm(img - U[:, :k] @ np.diag(s[:k]) @ Vt[:k])
-print("||A - A_8||_F =", err, " sqrt(sum of discarded s^2) =", np.sqrt((s[k:] ** 2).sum()))` },
+print("relative error ||A - A_8||_F / ||A||_F =", err / np.linalg.norm(img))
+print("sqrt(sum of discarded s^2) / ||A||_F =", np.sqrt((s[k:] ** 2).sum()) / np.linalg.norm(img))` },
     { id: 'svd-ex', title: 'Best rank-k approximation', prompt: String.raw`Write <code>rank_k(A, k)</code> returning the best rank-k approximation of A via the SVD.`, code: String.raw`import numpy as np
 def rank_k(A, k):
     # your code here
@@ -442,22 +445,26 @@ print("GD:", np.round(th, 4), " lstsq:", np.round(exact, 4))` },
   body: String.raw`
 <p>Linear regression is least squares with features. Stack examples as rows of a <b>design matrix</b> $X\in\mathbb{R}^{n\times p}$ (features can be non-linear functions of the input, like $1,x,x^2,\dots$ — the model is still linear in $\theta$):
 $$\hat\theta=\arg\min_\theta\|X\theta-y\|^2=(X^TX)^{-1}X^Ty,\qquad \text{ridge: }\ \hat\theta=(X^TX+\lambda I)^{-1}X^Ty.$$
-Increase the polynomial degree until the curve wiggles through every point (over-fitting); then raise $\lambda$ to tame it. Ridge adds $\lambda$ to every eigenvalue of $X^TX$, improving the condition number.</p>
+Increase the polynomial degree until the curve wiggles wildly between the points (over-fitting); then raise $\lambda$ to tame it. Ridge adds $\lambda$ to every eigenvalue of $X^TX$, improving the condition number.</p>
 <div data-widget="regressionPlay"></div>
 <ul><li>Probabilistic view (MML book ch. 9): with Gaussian noise, least squares is maximum likelihood; ridge is MAP with a Gaussian prior.</li>
 <li>Geometric view: predictions $X\hat\theta$ are the projection of $y$ onto $C(X)$.</li>
 <li>Optimisation view: the same $\hat\theta$ is reached by gradient descent (previous lesson).</li></ul>`,
   cells: [
     { title: 'End-to-end regression with a train/test split', code: String.raw`import numpy as np
-r = np.random.default_rng(1)
-x = np.sort(r.uniform(-3, 3, 40)); y = np.sin(1.1 * x) * 1.6 + r.normal(scale=0.3, size=40)
-tr, te = np.arange(40) % 4 != 0, np.arange(40) % 4 == 0
+r = np.random.default_rng(13)
+x = np.sort(r.uniform(-3, 3, 18)); y = np.sin(1.1 * x) * 1.6 + r.normal(scale=0.3, size=18)
+te = np.zeros(18, bool); te[np.sort(r.permutation(18)[:5])] = True; tr = ~te   # random 70/30 split: 13 train, 5 test
 def design(x, d): return np.column_stack([(x / 3) ** k for k in range(d + 1)])
 for d in [1, 3, 5, 12]:
-    for lam in [0.0, 1e-3]:
-        X = design(x[tr], d); th = np.linalg.solve(X.T @ X + lam * np.eye(d + 1), X.T @ y[tr])
-        mse = lambda m: np.mean((design(x[m], d) @ th - y[m]) ** 2)
-        print(f"degree {d:2d} lambda {lam:<6} train MSE {mse(tr):.4f}  test MSE {mse(te):.4f}")` },
+    X = design(x[tr], d); th = np.linalg.solve(X.T @ X, X.T @ y[tr])
+    mse = lambda m: np.mean((design(x[m], d) @ th - y[m]) ** 2)
+    print(f"degree {d:2d} lambda 0     train MSE {mse(tr):.4f}  test MSE {mse(te):.4f}")
+print("ridge at degree 12:")
+for lam in [0.0, 0.1, 1.0, 10.0]:
+    X = design(x[tr], 12); th = np.linalg.solve(X.T @ X + lam * np.eye(13), X.T @ y[tr])
+    mse = lambda m: np.mean((design(x[m], 12) @ th - y[m]) ** 2)
+    print(f"degree 12 lambda {lam:<4} train MSE {mse(tr):.4f}  test MSE {mse(te):.4f}")` },
     { id: 'reg-ex', title: 'Ridge regression', prompt: String.raw`Implement <code>ridge(X, y, lam)</code> returning $(X^TX+\lambda I)^{-1}X^Ty$ using <code>np.linalg.solve</code> (no explicit inverse).`, code: String.raw`import numpy as np
 def ridge(X, y, lam):
     # your code here
@@ -530,6 +537,7 @@ print("output shape", H.shape)` },
 <p>A transformer turns each token into an embedding vector (rows of $X\in\mathbb{R}^{T\times d}$). Self-attention lets every token gather information from the others:
 $$Q=XW_Q,\quad K=XW_K,\quad V=XW_V,\qquad \text{Attention}=\operatorname{softmax}\!\Big(\frac{QK^T}{\sqrt{d}}\Big)V.$$
 <ul><li>$QK^T$ is a $T\times T$ table of <b>dot products</b> — how much query $i$ matches key $j$.</li><li>Dividing by $\sqrt d$ keeps the dot products from growing with dimension (their variance is $\approx d$ for random vectors).</li><li>Softmax turns each row into weights that sum to 1; the output is a <b>weighted average</b> (a convex combination!) of the value vectors.</li></ul>
+<p>Temperature $\tau$ is a knob on the scores: attention with temperature $\tau$ is $\operatorname{softmax}(QK^T/(\sqrt{d}\,\tau))V$ — $\tau$ divides the scores before the softmax, so $\tau&lt;1$ sharpens the weights (towards winner-takes-all), $\tau&gt;1$ flattens them (towards uniform), and $\tau=1$ reproduces the formula above.</p>
 <p>Below: toy 4-d embeddings for “the cat sat on the mat”, their cosine similarities, and the attention weights. Lower the temperature and attention gets sharper; set $W_Q=W_K=I$ to see that attention then simply prefers similar tokens.</p>
 <div data-widget="attentionPlay"></div>
 <div class="callout"><b>You now have every piece:</b> vectors (embeddings), dot products (similarity), matrix products (projections $W_Q,W_K,W_V$), linear combinations (weighted sums of values), a non-linearity (softmax / MLP), and gradients (training). Transformers are linear algebra at scale.</div>`,
