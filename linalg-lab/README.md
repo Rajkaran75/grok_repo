@@ -90,7 +90,7 @@ To edit content, change `tools/content_*.py`, `tools/questions_*.py` or `tools/g
 ```bash
 cd tests && npm install && npx playwright install chromium && cd ..
 python3 -m http.server 8765 --bind 127.0.0.1 &      # serve the app
-tests/run_all.sh                                     # or: tests/run_all.sh https://rajkaran75.github.io/linalg-lab/
+tests/run_all.sh                                     # or: tests/run_all.sh https://rajkaran75.github.io/grok_repo/
 ```
 
 | Check | What it verifies |
