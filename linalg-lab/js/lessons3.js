@@ -5,7 +5,7 @@ LA.LESSONS.push(
   id: 'numerics', part: 'p2', title: 'Numerical reality: conditioning & floating point', minutes: 20, prereqs: ['inverse'], ml: ['Stable training (mixed precision)', 'Why libraries use solve/lstsq', 'Regularisation as conditioning'],
   summary: 'Computers do not do exact arithmetic. The condition number κ(A) tells you how many digits a linear solve can lose; solve() beats inv().',
   body: String.raw`
-<p>Everything so far assumed exact real numbers. Real code uses 64-bit (or 32/16-bit) floating point, where <code>0.1 + 0.2 != 0.3</code> and every operation rounds with relative error about $\varepsilon_{mach}\approx 2.2\times10^{-16}$ (float64) or $6\times10^{-8}$ (float32). The fast.ai <i>Computational Linear Algebra</i> course is built around this question: acceptable speed <i>and</i> acceptable accuracy.</p>
+<p>Everything so far assumed exact real numbers. Real code uses 64-bit (or 32/16-bit) floating point, where <code>0.1 + 0.2 != 0.3</code> and every operation rounds with relative error about $\varepsilon_{mach}\approx 2.2\times10^{-16}$ (float64) or $\approx 1.2\times10^{-7}$ (float32). Note that machine epsilon $\varepsilon$ is the gap between 1 and the next representable number, while the unit roundoff $u=\varepsilon/2$ bounds the relative error of a single rounding — so $u\approx1.1\times10^{-16}$ for float64 and $u\approx6\times10^{-8}$ for float32. The fast.ai <i>Computational Linear Algebra</i> course is built around this question: acceptable speed <i>and</i> acceptable accuracy.</p>
 <h3>Condition number</h3>
 <p>For a square system, the <b>condition number</b> $\kappa(A)=\|A\|\,\|A^{-1}\|$ bounds how relative errors in $b$ are amplified in $x$:
 $$\frac{\|\delta x\|}{\|x\|}\le\kappa(A)\,\frac{\|\delta b\|}{\|b\|}.$$
@@ -91,7 +91,7 @@ print("diagonal in this basis:", np.diag(D))` },
 $$\Sigma=\frac{1}{n-1}X_c^TX_c,\qquad \Sigma_{jj}=\operatorname{Var}(x_j),\quad \Sigma_{jk}=\operatorname{Cov}(x_j,x_k),\quad \rho_{jk}=\frac{\Sigma_{jk}}{\sqrt{\Sigma_{jj}\Sigma_{kk}}}.$$
 $\Sigma$ is symmetric and positive semidefinite ($w^T\Sigma w=\tfrac{1}{n-1}\|X_cw\|^2\ge0$): $w^T\Sigma w$ is the variance of the data projected on $w$. Drag points to see the covariance ellipse respond; toggle centring to move the cloud to the origin.</p>
 <div data-widget="covPlay"></div>
-<div class="callout"><b>Why centre?</b> Without centring, $X^TX/(n-1)$ mixes the mean into the “spread”, and its top eigenvector points toward the mean rather than along the cloud. Standardising (also dividing each column by its std) puts features on equal footing — the same idea as BatchNorm/LayerNorm inside networks.</div>`,
+<div class="callout"><b>Why centre?</b> Without centring, $X^TX/(n-1)$ mixes the mean into the “spread”, and its top eigenvector points toward the mean rather than along the cloud. Standardising (also dividing each column by its std) puts features on equal footing — the same idea as BatchNorm inside networks (which normalises each feature across the batch; LayerNorm instead normalises across the features of a single example).</div>`,
   cells: [
     { title: 'Covariance by hand vs np.cov', predict: 'Will the covariance computed with X_c.T @ X_c / (n-1) equal np.cov(X, rowvar=False)? Will its eigenvalues be ≥ 0?', code: String.raw`import numpy as np
 r = np.random.default_rng(0)
