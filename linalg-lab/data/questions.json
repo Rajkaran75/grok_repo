@@ -1184,8 +1184,8 @@
      "value": [
       2,
       4,
-      6,
-      8
+      4,
+      6
      ],
      "label": "computed BA",
      "feedback": "That is BA. AB uses rows of A with columns of B.",
@@ -2706,9 +2706,9 @@
    "q": "A real 2×2 matrix has eigenvalues 0.8 ± 0.6i. What does repeated multiplication by it do?",
    "options": [
     {
-     "text": "Rotates vectors (|λ| = 1, so lengths neither grow nor shrink overall)",
+     "text": "Turns vectors without long-run growth or decay (|λ| = 1)",
      "correct": true,
-     "why": "Complex eigenvalues mean no real stretch-only direction: the map turns vectors; |0.8 ± 0.6i| = 1 sets the scaling."
+     "why": "Complex eigenvalues mean no real stretch-only direction: the map turns vectors. |λ| = 1 means iterates neither explode nor shrink to zero *overall* — but individual vectors can still change length; only a true rotation (orthogonal matrix) preserves every length. Counterexample: A = [[0.8, -1.2], [0.3, 0.8]] has eigenvalues 0.8 ± 0.6i, yet |Ae₁| = 0.854 and |Ae₂| = 1.442."
     },
     {
      "text": "Stretches along two real lines",
@@ -3907,7 +3907,7 @@
    "id": "ml-regression-q1",
    "type": "mc",
    "kind": "conceptual",
-   "q": "A degree-12 polynomial fits 15 noisy training points almost perfectly but predicts new points badly. This is…",
+   "q": "A degree-12 polynomial fits 18 noisy training points almost perfectly but predicts new points badly. This is…",
    "options": [
     {
      "text": "overfitting",
