@@ -12,7 +12,7 @@
    "Pick king − man + woman in the word demo and check which word is nearest."
   ],
   "example": "Two 2×2 grayscale images $X_1=\\begin{bmatrix}200&100\\\\0&50\\end{bmatrix}$ and $X_2=\\begin{bmatrix}0&100\\\\200&50\\end{bmatrix}$. The average $\\tfrac12X_1+\\tfrac12X_2=\\begin{bmatrix}100&100\\\\100&50\\end{bmatrix}$. As vectors (row by row) they are $(200,100,0,50)$ and $(0,100,200,50)$, and the average is $(100,100,100,50)$ — the same numbers.",
-  "formal": "<b>Definition (informal).</b> A <b>vector</b> is an ordered list of $n$ real numbers, $\\mathbf{x}\\in\\mathbb{R}^n$. For vectors $\\mathbf{x},\\mathbf{y}$ and numbers $a,b$, the <b>linear combination</b> $a\\mathbf{x}+b\\mathbf{y}$ is computed entry by entry: $(a\\mathbf{x}+b\\mathbf{y})_i=a x_i+b y_i$. An <b>embedding</b> is a vector chosen to represent a non-numeric object (a word, a user, a product). A <b>similarity score</b> for two vectors is a score between −1 and 1 that is 1 when they point the same way (made precise in the dot-product section).",
+  "formal": "<b>Definition (informal).</b> A <b>vector</b> is an ordered list of $n$ real numbers, $\\mathbf{x}\\in\\mathbb{R}^n$. For vectors $\\mathbf{x},\\mathbf{y}$ and numbers $a,b$, the <b>linear combination</b> $a\\mathbf{x}+b\\mathbf{y}$ is computed entry by entry: $(a\\mathbf{x}+b\\mathbf{y})_i=a x_i+b y_i$. An <b>embedding</b> is a vector chosen to represent a non-numeric object (a word, a user, a product). A <b>similarity score</b> for two vectors is a number that is large when they point the same way. The dot product is one such score (it can be any real number); dividing it by both lengths gives the cosine similarity, which always lies between −1 and 1 (made precise in the dot-product section).",
   "unlocks": "Vectors: the precise rules for adding and scaling lists of numbers, plus length — the first tool for every data type you just saw."
  },
  "vectors": {
@@ -84,7 +84,7 @@
    "Drag b₁ and b₂: the skewed grid is the new coordinate system.",
    "Drag x and read its coordinates in the new basis; check them with the dashed path.",
    "Make b₁ and b₂ parallel: coordinates stop existing — they no longer form a basis.",
-   "Run the independence cell: predict whether v₃ = v₁ + v₂ before running.",
+   "Run the independence cell: predict whether v₂ = 2v₁ + v₃ before running.",
    "Solve the coordinates exercise."
   ],
   "example": "Basis $b_1=(1,0)$, $b_2=(1,2)$ and $x=(3,4)$. Solve $c_1(1,0)+c_2(1,2)=(3,4)$: second entry gives $2c_2=4\\Rightarrow c_2=2$, first gives $c_1+2=3\\Rightarrow c_1=1$. So the coordinates of $x$ in this basis are $(1,2)$. The vectors $(1,0,1),(2,1,3),(0,1,1)$ are dependent because $(2,1,3)=2(1,0,1)+(0,1,1)$.",
