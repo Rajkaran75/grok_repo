@@ -1,6 +1,6 @@
 # Linear Algebra Lab
 
-An interactive, browser-only course that starts from one question, **“how do we do arithmetic on photos, sound and words?”**, and builds up the linear algebra you need for machine learning. It has 29 lessons, 38 interactive playgrounds, 66 runnable Python cells (NumPy, SciPy, scikit-learn and matplotlib run in the browser through Pyodide), 87 graded questions, a concept map and a Python sandbox.
+An interactive, browser-only course that starts from one question, **“how do we do arithmetic on photos, sound and words?”**, and builds up the linear algebra you need for machine learning. It has 29 lessons, 37 interactive playgrounds, 66 runnable Python cells (NumPy, SciPy, scikit-learn and matplotlib run in the browser through Pyodide), 87 graded questions, a concept map and a Python sandbox.
 
 Everything is static files. There is no backend, no build step and no account. Progress is saved in your browser's `localStorage`.
 
@@ -54,12 +54,12 @@ Every lesson has the same eight sections, in the same order:
 | 20 | Symmetric matrices & positive definiteness | quadratic-form surface |
 | 21 | The Singular Value Decomposition | SVD geometry (rotate–stretch–rotate); rank-k image compression with exact error |
 | 22 | Centering and covariance | draggable point cloud → covariance ellipse |
-| 23 | Principal Component Analysis | PCA on a draggable cloud; then on scikit-learn `load_digits` in Python |
+| 23 | Principal Component Analysis | PCA on a draggable cloud (plus a scikit-learn `load_digits` Python cell — not a playground) |
 | 24 | Gradients, Jacobians & the chain rule (in shapes) | shape-checker for chain-rule products |
 | 25 | Matrix calculus & gradient descent | gradient descent on a quadratic bowl |
 | 26 | Capstone: linear regression | fit, regularise, compare |
-| 27 | Batches, shapes & broadcasting | broadcasting visualiser; fix-the-shape-bug exercise |
-| 28 | Capstone: a neural-network layer | stacked linear layers collapse; ReLU folds the plane |
+| 27 | Batches, shapes & broadcasting | broadcasting visualiser (plus a fix-the-shape-bug exercise — not a playground) |
+| 28 | Capstone: a neural-network layer | one `nnLayer` widget, in two modes: stacked linear layers collapse; ReLU folds the plane |
 | 29 | Capstone: embeddings & attention | editable query/key attention heatmap |
 
 There are also a **concept map** (`#/map`), where completing a lesson's checks unlocks the nodes that depend on it, a **Python sandbox** (`#/sandbox`) and the **research notes** (`#/research`, from [RESEARCH.md](RESEARCH.md)).
