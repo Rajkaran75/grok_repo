@@ -9,15 +9,21 @@
     P.addHandle({ get: () => b1, set: (x, y) => { b1[0] = x; b1[1] = y; }, color: C('c1') });
     P.addHandle({ get: () => b2, set: (x, y) => { b2[0] = x; b2[1] = y; }, color: C('c2') });
     const ctl = el('div', { class: 'controls' }); host.appendChild(ctl); LA.matrixInput(ctl, A, () => P.draw(), 'A =');
-    LA.buttons(ctl, [['Standard basis', () => { b1.splice(0, 2, 1, 0); b2.splice(0, 2, 0, 1); P.draw(); }], ['Find stretch-only basis', () => { const e = M.eig2(A); if (!e.real) return; b1.splice(0, 2, ...e.vectors[0].map((v) => +(v * 1.5).toFixed(3))); b2.splice(0, 2, ...e.vectors[1].map((v) => +(v * 1.5).toFixed(3))); P.draw(); }, 'primary']]);
+    const btnRow = LA.buttons(ctl, [['Standard basis', () => { b1.splice(0, 2, 1, 0); b2.splice(0, 2, 0, 1); P.draw(); }], ['Find stretch-only basis', () => { const e = M.eig2(A); if (!e.real || e.defective) return; b1.splice(0, 2, ...e.vectors[0].map((v) => +(v * 1.5).toFixed(3))); b2.splice(0, 2, ...e.vectors[1].map((v) => +(v * 1.5).toFixed(3))); P.draw(); }, 'primary']]);
+    // A defective A has only one eigendirection, so no basis of eigenvectors
+    // exists: grey the button out (re-checked on every draw, since A is editable).
+    const stretchBtn = [...btnRow.querySelectorAll('button')].find((b) => /stretch-only/.test(b.textContent));
+    const DEFECTIVE_NOTE = 'Defective matrix: only one eigendirection, so no basis of eigenvectors exists.';
     const out = LA.readout(host);
     P.onDraw = (p) => {
+      const e = M.eig2(A);
+      if (stretchBtn) { stretchBtn.disabled = !!e.defective; stretchBtn.title = e.defective ? DEFECTIVE_NOTE : ''; }
       const B = [[b1[0], b2[0]], [b1[1], b2[1]]]; p.gridLines(B, C('c5') + '55', 1);
       p.arrow([0, 0], b1, C('c1'), 'b₁'); p.arrow([0, 0], b2, C('c2'), 'b₂');
       p.arrow([0, 0], M.apply2(A, b1), C('c1') + '88', 'Ab₁', 2); p.arrow([0, 0], M.apply2(A, b2), C('c2') + '88', 'Ab₂', 2);
       const Bi = M.inv2(B); if (!Bi) { out.innerHTML = '<span class="warn">b₁, b₂ are parallel: not a basis.</span>'; return; }
       const AB = M.matmul(Bi, M.matmul(A, B)); const diag = Math.abs(AB[0][1]) < 1e-6 && Math.abs(AB[1][0]) < 1e-6;
-      LA.tex(out, `[A]_B = B^{-1}AB = ${M.matTex(B)}^{-1}${M.matTex(A)}${M.matTex(B)} = ${M.matTex(AB, 3)}\\quad ${diag ? '\\text{diagonal: in this basis } A \\text{ just scales each axis}' : ''}`);
+      LA.tex(out, `[A]_B = B^{-1}AB = ${M.matTex(B)}^{-1}${M.matTex(A)}${M.matTex(B)} = ${M.matTex(AB, 3)}\\quad ${diag ? '\\text{diagonal: in this basis } A \\text{ just scales each axis}' : ''}${e.defective ? `\\ \\text{(defective: only one eigendirection, no basis of eigenvectors)}` : ''}`);
     };
     P.draw();
   };

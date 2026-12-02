@@ -70,6 +70,34 @@ for (const [k, v] of Object.entries(LIN)) ok(lin[k] === v, `C linearity tester: 
 await page.goto(base + '#/lesson/ml-attention'); await page.waitForTimeout(800);
 const rs = await page.evaluate(() => document.querySelector('[data-widget="attentionPlay"]').dataset.rowsums.split(',').map(Number));
 ok(rs.length > 1 && rs.every((x) => Math.abs(x - 1) < 1e-6), `D attention: every softmax row sums to 1 (${rs.join(', ')})`);
+// eig2: a defective shear has exactly one eigendirection — never a duplicated vector
+const eig = await page.evaluate(() => {
+  const M = LA.M;
+  return { shear: M.eig2([[1, 1], [0, 1]]), rot: M.eig2([[0, -1], [1, 0]]), scal: M.eig2([[2, 0], [0, 2]]) };
+});
+ok(eig.shear.real && eig.shear.defective === true && eig.shear.vectors.length === 1 && Math.abs(eig.shear.values[0] - 1) < 1e-9 && Math.abs(eig.shear.values[1] - 1) < 1e-9, `D eig2: shear [[1,1],[0,1]] returns exactly one eigendirection (defective, λ=1,1; v=${JSON.stringify(eig.shear.vectors[0])})`);
+ok(eig.rot.real === false && Math.abs(eig.rot.im - 1) < 1e-9, `D eig2: rotation still has complex eigenvalues (λ = ${eig.rot.re} ± ${eig.rot.im}i)`);
+ok(eig.scal.real && !eig.scal.defective && eig.scal.vectors.length === 2 && Math.abs(eig.scal.vectors[0][0] - 1) < 1e-9 && Math.abs(eig.scal.vectors[1][1] - 1) < 1e-9, `D eig2: repeated diagonal [[2,0],[0,2]] still yields two independent eigenvectors [1,0],[0,1]`);
+await page.goto(base + '#/lesson/eigen'); await page.waitForTimeout(800);
+const shearNote = await page.evaluate(async () => {
+  const host = document.querySelector('[data-widget="eigenPlay"]');
+  [...host.querySelectorAll('button')].find((b) => b.textContent === 'Shear').click();
+  await new Promise((r) => setTimeout(r, 100));
+  return host.querySelector('.readout').textContent;
+});
+ok(/only one eigendirection/.test(shearNote) && /defective/.test(shearNote), `D eigenPlay: Shear preset says only one eigendirection (defective), not two coincident lines (“${shearNote.slice(0, 120)}…”)`);
+await page.goto(base + '#/lesson/change-basis'); await page.waitForTimeout(800);
+const cb = await page.evaluate(async () => {
+  const host = document.querySelector('[data-widget="changeBasis"]');
+  const btn = [...host.querySelectorAll('button')].find((b) => /stretch-only/.test(b.textContent));
+  const before = btn.disabled;
+  const inputs = [...host.querySelectorAll('.matin input[type=number]')];
+  const shear = [1, 1, 0, 1];
+  inputs.forEach((inp, k) => { inp.value = shear[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); });
+  await new Promise((r) => setTimeout(r, 100));
+  return { before, after: btn.disabled, note: host.querySelector('.readout').textContent };
+});
+ok(cb.before === false && cb.after === true && /defective/.test(cb.note), 'D changeBasis: “Find stretch-only basis” is enabled for a diagonalisable A but disabled (with explanation) once A is the shear [[1,1],[0,1]]');
 await page.goto(base + '#/lesson/diagonalization'); await page.waitForTimeout(800);
 const pr = await page.evaluate(() => document.querySelector('[data-widget="pagerank"]').dataset.rank.split(',').map(Number));
 ok(Math.abs(pr.reduce((a, b) => a + b, 0) - 1) < 1e-6 && pr.every((x) => x > 0), `D PageRank vector is a probability vector (${pr.join(', ')})`);

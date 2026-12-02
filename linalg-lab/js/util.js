@@ -42,6 +42,17 @@ window.LA = window.LA || {};
     };
     let v1 = vec(l1), v2 = vec(l2);
     if (Math.abs(b) < 1e-12 && Math.abs(c) < 1e-12) { v1 = a >= d ? [1, 0] : [0, 1]; v2 = a >= d ? [0, 1] : [1, 0]; }
+    // Defective: a repeated eigenvalue with only one eigendirection (e.g. the
+    // shear [[1,1],[0,1]]). The two candidate vectors then coincide, so
+    // returning both would draw two identical eigen-lines and claim a basis
+    // of eigenvectors that does not exist. Return the single eigendirection
+    // plus defective:true; callers must not invent a second vector.
+    // (A repeated eigenvalue with two independent eigendirections, e.g. the
+    // scalar matrix [[2,0],[0,2]], has non-parallel vectors and is NOT
+    // defective, so it keeps the normal two-vector return.)
+    const repeated = Math.abs(disc) <= 1e-12 * (1 + Math.abs(tr * tr / 4) + Math.abs(det));
+    const parallel = Math.abs(v1[0] * v2[1] - v1[1] * v2[0]) < 1e-9;
+    if (repeated && parallel) return { real: true, values: [l1, l2], vectors: [v1], defective: true };
     return { real: true, values: [l1, l2], vectors: [v1, v2] };
   };
   // Symmetric eigen-decomposition by cyclic Jacobi. Returns {values, vectors(columns)} sorted desc.

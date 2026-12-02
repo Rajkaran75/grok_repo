@@ -181,7 +181,7 @@
       const x = xv(), Ax = M.apply2(A, x), cross = x[0] * Ax[1] - x[1] * Ax[0]; const aligned = Math.abs(cross) < 0.06 * Math.max(1, M.norm(Ax));
       p.arrow([0, 0], Ax, aligned ? C('c4') : C('c2'), 'Ax', aligned ? 5 : 3); p.arrow([0, 0], x, C('c1'), 'x');
       const cp = 'p(\\lambda)=\\lambda^2-(\\operatorname{tr}A)\\lambda+\\det A';
-      LA.tex(out, `${cp}=\\lambda^2-${M.fmt(A[0][0] + A[1][1])}\\lambda+${M.fmt(M.det2(A))}\\ \\Rightarrow\\ ${e.real ? `\\lambda_1=${M.fmt(e.values[0], 3)},\\ \\lambda_2=${M.fmt(e.values[1], 3)}` : `\\lambda = ${M.fmt(e.re)} \\pm ${M.fmt(e.im)}i\\ (\\text{no real eigenvector: every direction turns})`} ${aligned ? `\\quad \\textbf{Ax}\\parallel\\textbf{x}:\\ Ax = ${M.fmt(M.dot(Ax, x), 3)}\\,x` : ''}`);
+      LA.tex(out, `${cp}=\\lambda^2-${M.fmt(A[0][0] + A[1][1])}\\lambda+${M.fmt(M.det2(A))}\\ \\Rightarrow\\ ${e.real ? `\\lambda_1=${M.fmt(e.values[0], 3)},\\ \\lambda_2=${M.fmt(e.values[1], 3)}${e.defective ? `\\ \\text{— only one eigendirection (defective matrix: no basis of eigenvectors)}` : ''}` : `\\lambda = ${M.fmt(e.re)} \\pm ${M.fmt(e.im)}i\\ (\\text{no real eigenvector: every direction turns})`} ${aligned ? `\\quad \\textbf{Ax}\\parallel\\textbf{x}:\\ Ax = ${M.fmt(M.dot(Ax, x), 3)}\\,x` : ''}`);
     };
     P.draw();
   };
@@ -388,9 +388,16 @@
       const Q = M.matmul(X, Wq), K = M.matmul(X, Wk), V = M.matmul(X, Wv); const d = 4;
       const S = M.matmul(Q, M.T(K)).map((row) => row.map((v) => v / (Math.sqrt(d) * temp)));
       const Aw = S.map(M.softmax); const O = M.matmul(Aw, V);
-      grid.innerHTML = ''; grid.append(heat('Cosine similarity of embeddings', cos, -1, 1), heat('Attention weights softmax(QKᵀ/√d) — each row sums to 1', Aw, 0, 1));
+      // The scores above are divided by sqrt(d) * temp, so the formula on
+      // screen must say so too: at tau = 1 it is the formal definition
+      // softmax(QK^T/sqrt(d)); at any other tau it is softmax(QK^T/(sqrt(d)*tau))
+      // with the live tau value shown.
+      const tau1 = Math.abs(temp - 1) < 1e-9;
+      const attTitle = tau1 ? 'Attention weights softmax(QKᵀ/√d) — each row sums to 1' : `Attention weights softmax(QKᵀ/(√d·τ)), τ = ${M.fmt(temp)} — each row sums to 1`;
+      const attTex = tau1 ? `\\operatorname{softmax}\\!\\Big(\\frac{QK^T}{\\sqrt{d}}\\Big)V` : `\\operatorname{softmax}\\!\\Big(\\frac{QK^T}{\\sqrt{d}\\cdot\\tau}\\Big)V,\\ \\tau=${M.fmt(temp)}`;
+      grid.innerHTML = ''; grid.append(heat('Cosine similarity of embeddings', cos, -1, 1), heat(attTitle, Aw, 0, 1));
       host.dataset.rowsums = Aw.map((r) => r.reduce((a, b) => a + b, 0).toFixed(6)).join(',');
-      LA.tex(out, `Q=XW_Q,\\ K=XW_K,\\ V=XW_V,\\ \\ \\text{Attention}(Q,K,V)=\\operatorname{softmax}\\!\\Big(\\frac{QK^T}{\\sqrt{d}}\\Big)V,\\ \\ X\\in\\mathbb{R}^{6\\times4}.\\ \\ \\text{Output row for “cat”: } ${M.matTex([O[1]], 2)}`);
+      LA.tex(out, `Q=XW_Q,\\ K=XW_K,\\ V=XW_V,\\ \\ \\text{Attention}(Q,K,V)=${attTex},\\ \\ X\\in\\mathbb{R}^{6\\times4}.\\ \\ \\text{Output row for “cat”: } ${M.matTex([O[1]], 2)}`);
     }
     render();
   };
