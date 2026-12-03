@@ -12,3 +12,4 @@ BASE=$BASE node dump_text.mjs /tmp/linalg_lesson_text.json && python3 check_glos
 status=0
 for t in smoke python_cells widgets_math structure ux; do echo "=== $t"; node $t.mjs "$BASE" || status=1; done
 exit $status
+# Retrigger Pages deploy 2026-12-02 (no functional change; deploy runs 9-10 failed).
