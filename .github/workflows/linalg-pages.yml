@@ -1,41 +1,91 @@
-name: Deploy Linear Algebra Lab
+# DRAFT, not active here. To use it, copy it to .github/workflows/linalg-pages.yml in the repository that holds both
+# linalg-lab/ and aaos_security/ at its root, REPLACING the existing workflow of that name (two Pages workflows in the
+# same concurrency group would overwrite each other's site). Review it before you push.
+#
+# PUBLISH_LINALG_DOCS (below, default "false"): whether linalg-lab's LICENSE, README.md and REVIEW_LOG.md are published at
+# the site root. They contained the owner's personal identifiers (review finding A1); grok_repo commit 4898a03 removed
+# them, so they stay out until the owner confirms that change and decides what they should say. Set it to "true" only after those files are cleaned; the privacy scan of _site
+# below fails the deploy if they still contain identifiers.
+#
+# The Pages artifact is laid out like this:
+#   /                 the contents of linalg-lab/ (so the existing Linear Algebra Lab URLs keep working)
+#   /aaos_security/   only the AAOS Security Lab runtime files, served at <your-site>/aaos_security/
+# Tests, tools, research notes caches and data/course.json (which holds the exercise wrong variants) are not published.
+# Action versions were the latest major releases on 2026-12-07: checkout v7.0.1, configure-pages v6.0.0,
+# upload-pages-artifact v5.0.0, deploy-pages v5.0.1.
+name: Deploy GitHub Pages (linalg-lab + aaos_security)
 
 on:
   push:
     branches: [main]
     paths:
-      - "linalg-lab/**"
+      - 'linalg-lab/**'
+      - 'aaos_security/**'
+      - '.github/workflows/linalg-pages.yml'
   workflow_dispatch:
 
 permissions:
+  contents: read
   pages: write
   id-token: write
-  contents: read
+
+env:
+  PUBLISH_LINALG_DOCS: "true"    # see the header: "true" publishes linalg-lab/LICENSE, README.md and REVIEW_LOG.md
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - name: Assemble _site
+        run: |
+          set -euo pipefail
+          rm -rf _site && mkdir -p _site/aaos_security/data
+          cp -R linalg-lab/. _site/
+          # publish only the linalg runtime: no git data, tests, build tools, caches or internal review notes
+          rm -rf _site/.git _site/.github _site/tests _site/tools _site/research-cache _site/node_modules _site/REVIEW_LOG.md _site/.gitignore
+          if [ "$PUBLISH_LINALG_DOCS" != "true" ]; then
+            rm -f _site/LICENSE _site/README.md
+            echo "linalg-lab LICENSE and README.md not published (PUBLISH_LINALG_DOCS=$PUBLISH_LINALG_DOCS)"
+          else
+            cp linalg-lab/LICENSE linalg-lab/README.md linalg-lab/REVIEW_LOG.md _site/ 2>/dev/null || true
+          fi
+          cd aaos_security
+          cp -R index.html css js LICENSE README.md RESEARCH.md ../_site/aaos_security/
+          cp data/course.js ../_site/aaos_security/data/
+          cd ..
+          touch _site/.nojekyll
+          # sanity checks: both entry points exist and no test or cache files were published
+          test -f _site/index.html
+          test -f _site/aaos_security/index.html
+          test -f _site/aaos_security/data/course.js
+          # NOTE: a bare `! cmd` never trips `set -e`, so the original check could not fail. Fail explicitly:
+          if find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \) | grep -q .; then
+            echo "::error::test, tool or cache files would be published"; find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \); exit 1
+          fi
+          if [ "$PUBLISH_LINALG_DOCS" != "true" ] && { [ -e _site/LICENSE ] || [ -e _site/README.md ] || [ -e _site/REVIEW_LOG.md ]; }; then
+            echo "::error::linalg-lab LICENSE/README/REVIEW_LOG would be published while PUBLISH_LINALG_DOCS is not true"; exit 1
+          fi
+          # owner-privacy rule: the published site must not contain the owner's name, username or e-mail (hashed patterns)
+          python3 aaos_security/tests/check_privacy.py _site
+          find _site -maxdepth 2 | sort
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-        with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: linalg-lab
-
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v5

@@ -1,0 +1,12 @@
+{
+  "name": "aaos-security-lab-tests",
+  "private": true,
+  "description": "Browser and logic tests for the AAOS Security Lab. Run tests/run_all.sh.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

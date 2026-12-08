@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AAOS Security Lab</title>
+  <meta name="description" content="An interactive course for automotive engineers on protecting Android Automotive OS (AAOS) infotainment systems: threat modelling (TARA), platform controls, vehicle-network isolation, updates and operations, with simulators and Python in the browser. Defensive education only.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7490'/%3E%3Cpath d='M32 10 L52 18 V32 C52 44 43 52 32 56 C21 52 12 44 12 32 V18 Z' stroke='white' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/util.js"></script>
+  <script defer src="js/logic.js"></script>
+  <script defer src="data/course.js"></script>
+  <script defer src="js/python.js"></script>
+  <script defer src="js/widgets1.js"></script>
+  <script defer src="js/widgets2.js"></script>
+  <script defer src="js/widgets3.js"></script>
+  <script defer src="js/widgets4.js"></script>
+  <script defer src="js/widgets5.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button id="menu" class="iconbtn" aria-label="Toggle lesson list">☰</button>
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true">⛨</span> AAOS Security Lab</a>
+    <nav class="toplinks" aria-label="Main">
+      <a href="#/map">Concept map</a>
+      <a href="#/tara">TARA spine</a>
+      <a href="#/glossary">Glossary</a>
+      <a href="#/sandbox">Python sandbox</a>
+      <a href="#/research">Sources</a>
+    </nav>
+    <span id="pystatus" class="pill" role="status">Python: loads when needed</span>
+    <button id="theme" class="iconbtn" aria-label="Toggle light/dark theme">◐</button>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Lessons" tabindex="0">
+      <div class="progress"><div id="progressbar" class="bar"></div><div id="progresstext" class="ptext"></div></div>
+      <input id="search" type="search" placeholder="Search lessons…" aria-label="Search lessons">
+      <nav id="nav"></nav>
+      <button id="reset" class="btn ghost small">Reset progress</button>
+    </aside>
+    <main id="main" tabindex="-1">
+      <noscript>This interactive course needs JavaScript.</noscript>
+      <p class="note">Loading…</p>
+    </main>
+  </div>
+</body>
+</html>

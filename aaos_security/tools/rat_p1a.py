@@ -1,0 +1,51 @@
+"""Deep wrong-answer rationales (finding A2) for lesson 1. Format: see tools/build.py (RAT overlay)."""
+RAT = {
+'why-q1': [
+ ("Bluetooth was one of the remote paths in the 2011 Checkoway study, which needed the attacker within radio range and a paired or pairable device. The 2015 Jeep work needed neither: the researchers reached the Uconnect head unit over Sprint's cellular network from far away, then found a D-Bus service answering on port 6667.",
+  "Assuming every car hack starts with the short-range radios a driver uses daily, and so forgetting that an always-on cellular link reaches the car from anywhere."),
+ ("Booby-trapped media is a real entry point (the CD player in the 2011 study, Stagefright on phones), but it needs someone to deliver the file to the car. The Jeep researchers never touched the vehicle or handed it a file: everything they did went over the cellular network to a service that answered anyone.",
+  "Treating the best-known attack on phones as the path for every head unit, rather than reading what the specific research actually did."),
+ ("Workshop tools were one of the entry points in the 2011 study, and they need physical or workshop-network access. The 2015 result mattered precisely because no access was needed: the researchers were far away, and the cellular link plus an open network service was enough to start the chain.",
+  "Believing serious car attacks still require someone to plug something into the car, which hides the impact of remote, fleet-wide reachability."),
+],
+'why-q2': [
+ ("Classic CAN messages carry no signature or MAC at all, so there are no fleet-wide signing keys on the head unit for other ECUs to use. That missing authentication is part of the problem the course addresses later; the head unit is attacked first because it has the most outside connections, not because of keys.",
+  "Assuming the vehicle network already authenticates messages with shared keys, so the head unit would matter as a key store rather than as an entry point."),
+ ("Electrical levels play no part: CAN nodes share the same differential signalling, and a 'louder' device gains nothing. The real reason forged messages work is that receivers act on any message with the right identifier, and the head unit is the device an outside attacker reaches most easily, through radios, ports, media and apps.",
+  "Picturing the bus attack as a physical power struggle on the wire, instead of a trust problem where receivers believe whatever they hear."),
+ ("No regulation or guidance requires a head unit to accept internet traffic. The NHTSA best practices the course cites say the opposite: treat every network outside the vehicle as untrusted. The head unit is the first target because it has the most outside interfaces, so it is where an attacker can most easily start a chain.",
+  "Believing that connectivity requirements force head units to trust incoming traffic, which confuses offering a feature with accepting unauthenticated input."),
+],
+'why-q3': [
+ ("An intrusion detection system watches traffic and raises alerts; it does not remove frames from the bus. Dropping forged frames would make it a blocking control, like the gateway allowlist. In the replay the IDS sees the forged messages and alerts, but the attack still reaches the ECUs: detection buys time and evidence, not prevention.",
+  "Equating detection with prevention because both are 'security controls', and so expecting an alarm system to also lock the door."),
+ ("In this model the IDS watches CAN traffic inside the car; it never sees the cellular connection where step 1 happens. Even an IDS that watched the network would only alert. Stopping the first step needs a preventive control on that path, such as the carrier blocking inbound connections or closing the exposed service.",
+  "Imagining one monitoring box that sees every network and also filters it, instead of placing each control on the specific link it observes."),
+ ("Intrusion detection can run in the vehicle, watching frames as they pass, or in a back office that analyses logs from the fleet; both produce alerts. In the replay the in-vehicle IDS raises an alert while the attack completes. Saying nothing is raised confuses 'does not block' with 'does not detect'.",
+  "Believing monitoring only happens after the fact in a lab, so that a detection control could not notice an attack while it is happening."),
+],
+'why-q4': [
+ ("Authentication helps only where the attacker has to pass through it. The Jeep chain used a network service, then a reflashed bridge chip, then CAN messages, and never touched the settings menu. A PIN there leaves all five steps untouched. Placing a control means mapping it onto the attack path first.",
+  "Thinking any security feature anywhere on the device raises its security overall, instead of asking which step of a specific attack it blocks."),
+ ("A settings PIN can be valuable against other threats, such as a valet or a passenger changing settings, and its cost depends on how often it is asked for. The problem with the proposal is not that PINs are useless, but that this one sits off the Jeep chain's path, so it cannot be the answer to it.",
+  "Judging controls by a blanket rule about user annoyance, rather than by the specific threat they address and how often they interrupt the driver."),
+ ("PIN length and network port numbers are unrelated quantities. The attacker in the chain never sees the PIN prompt, because the open service on the network gives them code execution without going through any menu. No PIN length, short or long, changes that: the control simply is not on the path.",
+  "Connecting two numbers that both sound like security parameters, instead of checking whether the attacker ever meets the control at all."),
+],
+'why-n1': {'wrong': {
+  0.15: ("You added the three failure probabilities. Adding answers a different question: the chance that at least one control fails, roughly. The attack needs all three to fail at the same time, and for independent events that chance is the product, which is much smaller than any single probability.",
+         "Adding probabilities of events that must all happen together, when 'all of them' calls for multiplication."),
+  0.05: ("That is the probability that one control fails. With three independent controls in a row, the attacker must get past every one, so the single-control figure is far too pessimistic. Each extra independent layer multiplies the remaining chance by its own failure probability.",
+         "Treating a stack of layers as no better than its first layer, which hides the value of defence in depth."),
+  0.857375: ("That is 0.95 cubed, the probability that none of the three controls fails. The question asks for the opposite case: every control failing together, which is what an attack needs to get through. Use the failure probability, not the success probability, for each factor.",
+             "Multiplying the right way but with the complementary probability, by mixing up 'control works' and 'control fails'."),
+ }, 'otherwise': ("The attack succeeds only if every control on the path fails. For independent controls, multiply the failure probabilities of all three, and write the result as a decimal.",
+                  "Using a sum, an average or the success probability instead of the product of independent failure probabilities.")},
+'why-n2': {'wrong': {
+  1.4: ("You entered the figure in millions. The question asks for a count of vehicles, so convert the millions into a plain number before typing it; you can use scientific notation such as 2.5e6 for 2.5 million.",
+        "Typing a number in the unit it was quoted in (millions) when the question asks for the plain count."),
+  14: ("Fourteen is the number of vulnerabilities Keen Security Lab reported in BMW cars, a different study from 2018. The Jeep recall was much larger, because one remote chain worked against every vehicle with the same head unit and software.",
+       "Mixing up figures from two incident studies mentioned in the same lesson."),
+ }, 'otherwise': ("The recall size is given in the motivation section of this lesson, where the consequences of the 2015 research are described. Enter it as a plain number of vehicles.",
+                  "Estimating the figure instead of using the number reported in the source the lesson cites.")},
+}
