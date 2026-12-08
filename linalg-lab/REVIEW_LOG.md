@@ -93,4 +93,4 @@ Rebuild + verify data: 29 lessons, 87 questions, all computational answers verif
 
 ## Publishing status
 
-The live GitHub Pages run (acceptance test 1 against the public URL) is done: the site is live at https://rajkaran75.github.io/grok_repo/ (linalg-lab deploys as the site root of the public repo Rajkaran75/grok_repo). The connected GitHub app can push to grok_repo (verified Dec 2, 2026). To re-run the acceptance test, run `tests/run_all.sh https://rajkaran75.github.io/grok_repo/` and record the results here.
+The live GitHub Pages run (acceptance test 1 against the public URL) is done: the site is live at the GitHub Pages URL for this repo (linalg-lab deploys as the site root). The connected GitHub app can push to this repo (verified Dec 2, 2026). To re-run the acceptance test, run `tests/run_all.sh` with the GitHub Pages URL for this repo and record the results here.
