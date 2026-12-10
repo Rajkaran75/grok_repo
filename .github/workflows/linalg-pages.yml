@@ -21,7 +21,7 @@ on:
     paths:
       - 'linalg-lab/**'
       - 'aaos_security/**'
-        - 'fourier-lab/**'
+      - 'fourier-lab/**'
       - '.github/workflows/linalg-pages.yml'
   workflow_dispatch:
 
@@ -63,12 +63,12 @@ jobs:
           cp data/course.js ../_site/aaos_security/data/
           cd ..
           cp fourier-lab/index.html fourier-lab/README.md _site/fourier-lab/
-            touch _site/.nojekyll
+          touch _site/.nojekyll
           # sanity checks: both entry points exist and no test or cache files were published
           test -f _site/index.html
           test -f _site/aaos_security/index.html
           test -f _site/aaos_security/data/course.js
-            test -f _site/fourier-lab/index.html
+          test -f _site/fourier-lab/index.html
           # NOTE: a bare `! cmd` never trips `set -e`, so the original check could not fail. Fail explicitly:
           if find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \) | grep -q .; then
             echo "::error::test, tool or cache files would be published"; find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \); exit 1
