@@ -13,7 +13,7 @@
 # Tests, tools, research notes caches and data/course.json (which holds the exercise wrong variants) are not published.
 # Action versions were the latest major releases on 2026-12-07: checkout v7.0.1, configure-pages v6.0.0,
 # upload-pages-artifact v5.0.0, deploy-pages v5.0.1.
-name: Deploy GitHub Pages (linalg-lab + aaos_security)
+name: Deploy GitHub Pages (linalg-lab + aaos_security + fourier-lab)
 
 on:
   push:
@@ -21,6 +21,7 @@ on:
     paths:
       - 'linalg-lab/**'
       - 'aaos_security/**'
+        - 'fourier-lab/**'
       - '.github/workflows/linalg-pages.yml'
   workflow_dispatch:
 
@@ -47,7 +48,7 @@ jobs:
       - name: Assemble _site
         run: |
           set -euo pipefail
-          rm -rf _site && mkdir -p _site/aaos_security/data
+          rm -rf _site && mkdir -p _site/aaos_security/data _site/fourier-lab
           cp -R linalg-lab/. _site/
           # publish only the linalg runtime: no git data, tests, build tools, caches or internal review notes
           rm -rf _site/.git _site/.github _site/tests _site/tools _site/research-cache _site/node_modules _site/REVIEW_LOG.md _site/.gitignore
@@ -61,11 +62,13 @@ jobs:
           cp -R index.html css js LICENSE README.md RESEARCH.md ../_site/aaos_security/
           cp data/course.js ../_site/aaos_security/data/
           cd ..
-          touch _site/.nojekyll
+          cp fourier-lab/index.html fourier-lab/README.md _site/fourier-lab/
+            touch _site/.nojekyll
           # sanity checks: both entry points exist and no test or cache files were published
           test -f _site/index.html
           test -f _site/aaos_security/index.html
           test -f _site/aaos_security/data/course.js
+            test -f _site/fourier-lab/index.html
           # NOTE: a bare `! cmd` never trips `set -e`, so the original check could not fail. Fail explicitly:
           if find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \) | grep -q .; then
             echo "::error::test, tool or cache files would be published"; find _site \( -name 'course.json' -o -name '*.py' -o -name '*.mjs' -o -name 'research-cache' -o -name 'node_modules' \); exit 1
