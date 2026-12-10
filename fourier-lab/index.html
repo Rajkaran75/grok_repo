@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Fourier Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1114;--panel:#111b20;--panel2:#16242b;--ink:#e8f0ee;--mut:#9db4b0;--line:#263a42;--grn:#53e0a0;--amb:#ffb454;--cyn:#4fd8e8;--vio:#c39bff;--red:#ff7a7a;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -5%,#17323a 0,transparent 60%),var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:44px}button{cursor:pointer;font:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 70px}
+.hero{padding-top:44px;padding-bottom:26px}.hero .src{color:var(--cyn);font-family:var(--mono);font-size:.82rem}
+h1{font-family:Newsreader,Georgia,serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.35em 0 .3em;font-weight:600}
+h1 em{color:var(--grn)} .lede{font-size:1.12rem;color:#cfe0dc;max-width:44em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.88rem;color:var(--mut);background:var(--panel)}
+.chip b{color:var(--ink)} .btn{background:var(--grn);color:#06251a;border:0;border-radius:10px;padding:12px 20px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--grn);border:1px solid var(--grn)}
+nav{position:sticky;top:0;z-index:20;background:rgba(11,17,20,.92);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:2px;padding-block:8px}nav a{color:var(--mut);text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap}nav a:hover{color:var(--ink);background:var(--panel2)}
+.progress{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 6px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyn),var(--grn));transition:width .4s}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:18px 0}
+.node{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px}
+.node small{font-family:var(--mono);color:var(--cyn);display:block}.node.done{border-color:var(--grn)}.node.done small{color:var(--grn)}
+h2{font-family:Newsreader,Georgia,serif;font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 .3em;line-height:1.15}
+.lesson{border-top:1px solid var(--line);padding:44px 0 10px;scroll-margin-top:70px}
+.lesson .num{font-family:var(--mono);color:var(--amb);font-size:.85rem}
+.hook{font-size:1.08rem;color:#d7e6e2;max-width:46em}
+.adept{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.card h3{margin:0 0 6px;font-size:.95rem;color:var(--cyn)} .card p{margin:0;color:#c9d9d5;font-size:.96rem}
+.attrib{font-size:.85rem;color:var(--mut);font-style:italic}
+.lab{background:#0d171c;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}
+.lab h3{margin:0 0 4px}.lab .hint{color:var(--mut);font-size:.92rem;margin:0 0 10px}
+canvas{width:100%;display:block;background:#081013;border:1px solid #1c2e36;border-radius:12px;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin-top:12px}
+.ctl{display:flex;flex-direction:column;gap:2px;min-width:150px;flex:1}.ctl label{font-size:.85rem;color:var(--mut);font-family:var(--mono)}
+input[type=range]{accent-color:var(--grn);width:100%}select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 14px}.seg button.on{border-color:var(--grn);color:var(--grn)}
+.readout{font-family:var(--mono);background:var(--panel2);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:.95rem;overflow-wrap:anywhere}
+.eq{font-family:var(--mono);font-size:1.02rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-wrap:anywhere}
+.s-amp{color:var(--grn)}.s-freq{color:var(--cyn)}.s-phase{color:var(--vio)}.s-sig{color:var(--amb)}.s-coef{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.85rem;color:var(--mut);font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.82rem}th,td{border:1px solid var(--line);padding:8px;text-align:right}th{color:var(--cyn)}td:first-child,th:first-child{text-align:left}
+.tblwrap{overflow-x:auto;border-radius:12px}
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.quiz .qtag{font-family:var(--mono);color:var(--amb);font-size:.8rem}.quiz p{font-weight:600;margin:.4em 0 .8em}
+.opts{display:grid;gap:8px}.opts button{text-align:left;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.opts button.right{border-color:var(--grn);color:var(--grn)}.opts button.wrong{border-color:var(--red);color:var(--red)}
+.feedback{display:none;margin-top:12px;color:#cfe0dc}.feedback.show{display:block}
+.symbols{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.symbols button{background:var(--panel);color:var(--amb);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-family:var(--mono);font-size:1.05rem}
+#symCard{display:none}#symCard.show{display:block}
+.doneBtn{margin:6px 0 26px}
+footer{border-top:1px solid var(--line);padding-top:26px;color:var(--mut)}footer li{margin:.4em 0}
+@media(max-width:560px){.ctl{min-width:130px}.hero{padding-top:28px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="wrap hero">
+<div class="src">Kalid Azad, BetterExplained — the recipe-finder</div>
+<h1>Given a smoothie,<br>find the <em>recipe</em>.</h1>
+<p class="lede">That is Fourier analysis in one line. A signal arrives blended — a square wave, a voice, network traffic, heat in a bar. This lab un-blends it: which pure sine waves are inside, how much of each, and why that list of amounts is sometimes more useful than the signal itself. Every metaphor here is borrowed from a named teacher and cited where it is used; every number is computed live in front of you.</p>
+<div class="chips"><span class="chip"><b>10</b> lessons</span><span class="chip"><b>11</b> live playgrounds</span><span class="chip"><b>16</b> gutcheck questions</span><span class="chip">sound included</span><span class="chip">progress kept for this visit</span></div>
+<button class="btn" onclick="document.getElementById('map').scrollIntoView()">Start with the map ↓</button>
+<div class="progress" aria-hidden="true"><i id="progBar"></i></div><div id="progTxt" style="color:var(--mut);font-size:.9rem">0 of 10 lessons marked understood</div>
+</header>
+<nav><div class="wrap"><a href="#map">Concept map</a><a href="#l1">Wheel</a><a href="#l3">Square wave</a><a href="#l4">Sieve</a><a href="#l5">Winding</a><a href="#l6">Draw</a><a href="#l8">Derivatives</a><a href="#l10">Scope FFT</a><a href="#review">Review</a><a href="#sources">Sources</a></div></nav>
+<main class="wrap">
+<section id="map" style="padding-top:30px"><h2>The territory, in order</h2>
+<p class="hook">Each lesson follows Azad's ADEPT order — Analogy, Diagram, Example, Plain-English, Technical — because a formula you meet before the mechanism is just a string to memorize. Tap a node to jump; nodes turn green as you mark lessons understood.</p>
+<div class="map" id="mapGrid"></div>
+<h3 style="margin-top:26px">Tap any symbol — plain words first</h3>
+<div class="symbols" id="symbols"></div>
+<div class="card" id="symCard"></div>
+<div class="eq"><span class="s-sig">x(t)</span> = <span class="s-coef">a₀</span> + Σ [ <span class="s-coef">aₙ</span>·cos(<span class="s-freq">nω₀</span>t) + <span class="s-coef">bₙ</span>·sin(<span class="s-freq">nω₀</span>t) ]</div>
+<div class="legend"><span><span class="s-sig">■</span> signal</span><span><span class="s-coef">■</span> recipe amounts</span><span><span class="s-freq">■</span> frequency</span><span><span class="s-amp">■</span> amplitude</span><span><span class="s-phase">■</span> phase</span></div>
+<p class="attrib">Colorized equations are Azad's device: the same color means the same thing in every lesson, so an equation reads like a map, not a string.</p>
+</section>
+
+<section class="lesson" id="l1"><div class="num">LESSON 1 · THE WHEEL</div><h2>A sine wave is a shadow of circular motion</h2>
+<p class="hook">Problem first: nature keeps handing us things that repeat — mains hum, a plucked string, a beacon every 60 seconds. Before un-blending anything, we need one pure, perfectly repeating ingredient and a physical picture of it.</p>
+<div class="adept">
+<div class="card"><h3>Analogy — the spinning wheel</h3><p>A dot rides a wheel at steady speed. Track only its <b>height</b> over time and the trace is a sine wave. Nothing oscillates "in" the wheel; the wave is what circular motion looks like from the side. Feynman starts the same way in <i>Lectures</i> Vol. I, Ch. 50: a physical thing you can touch, formula last.</p></div>
+<div class="card"><h3>Plain English</h3><p><b>Period T</b> = seconds per lap. <b>Frequency f₀ = 1/T</b> = laps per second (Hz). <b>Amplitude A</b> = wheel radius. <b>Phase φ</b> = where the dot starts. <b>ω = 2πf₀</b> = radians swept per second — frequency measured in angle instead of laps.</p></div>
+<div class="card"><h3>Technical</h3><p>A function is <b>periodic</b> when f(t+T) = f(t) for all t. The pure ingredient is y = A·sin(ωt + φ). Cosine is not a different animal: cos(θ) = sin(θ + 90°), the same wheel read a quarter-lap ahead.</p></div>
+</div>
+<div class="lab"><h3>Playground — drive the wheel</h3><p class="hint">Predict first: if you double the frequency, what happens to the spacing of the humps? Then drag and check.</p>
+<canvas id="wheelCv" data-ratio="0.42" aria-label="Spinning wheel drawing a sine trace"></canvas>
+<div class="controls">
+<div class="ctl"><label>Amplitude A = <span id="wAVal"></span></label><input type="range" id="wA" min="0.2" max="1.5" step="0.05" value="1"></div>
+<div class="ctl"><label>Frequency f₀ = <span id="wFVal"></span> Hz</label><input type="range" id="wF" min="0.5" max="3" step="0.1" value="1"></div>
+<div class="ctl"><label>Phase φ = <span id="wPVal"></span>°</label><input type="range" id="wP" min="0" max="360" step="5" value="0"></div>
+<button class="btn ghost" id="wheelPlay">Pause</button></div>
+<div class="readout" id="wheelEq"></div></div>
+<p><b>What breaks without it:</b> without a pure ingredient defined physically, "sum of sine waves" later is algebra soup. With the wheel, every later idea — phase shift, derivative, winding — is just watching this dot.</p>
+<div data-quiz="0"></div><button class="btn ghost doneBtn" data-complete="1">Mark Lesson 1 understood</button></section>
+
+<section class="lesson" id="l2"><div class="num">LESSON 2 · WHY SINE, SPECIFICALLY?</div><h2>Three reasons sine waves are the right atoms</h2>
+<p class="hook">Why not build everything from triangles, or square pulses? Three independent facts single out sine — and the third is the one that makes the whole recipe-finder possible.</p>
+<div class="adept">
+<div class="card"><h3>1 · Nature produces them</h3><p>Whenever a restoring force is proportional to displacement — a spring, a pendulum at small angles, a string mode — the motion is a pure sine (simple harmonic motion). Sine is not our invention; it is what linear systems do on their own.</p></div>
+<div class="card"><h3>2 · They survive linear systems</h3><p>Differentiate sin(ωt) and you get ω·cos(ωt); again, −ω²·sin(ωt). The shape never changes — only size and timing. So a sine pushed through a cable, filter, or amplifier comes out a sine. Every other waveform gets its shape mangled; sine is the eigenfunction of the physical world. (Lesson 8 makes the derivative loop visible.)</p></div>
+<div class="card"><h3>3 · They ignore each other</h3><p>Multiply sin(t) by sin(3t) and average over a full period: exactly zero. Different frequencies are <b>orthogonal</b> — perpendicular, in the linear-algebra sense you already know. That is why one ingredient can be measured without the others interfering.</p></div>
+</div>
+<div class="lab"><h3>Playground — "sum of waves" means add the heights</h3><p class="hint">No metaphor here: at each instant, add the two heights. A smaller, faster wave (3rd harmonic) carves a dent into the big wave's top. Drag its amount through zero to negative and watch the dent become a spike.</p>
+<canvas id="sumCv" data-ratio="0.4" aria-label="Sum of fundamental and third harmonic"></canvas>
+<div class="controls"><div class="ctl"><label>3rd-harmonic amount = <span id="sumVal"></span> (×10 in table)</label><input type="range" id="sumA3" min="-0.6" max="0.6" step="0.05" value="0.3"></div>
+<div class="ctl"><label>Orthogonality test: average of sin(t)·sin(k·t), k = <span id="orthVal"></span></label><input type="range" id="orthK" min="1" max="6" step="1" value="3"></div></div>
+<div class="readout" id="orthOut"></div>
+<div class="tblwrap" style="margin-top:12px"><table id="sumTable"></table></div>
+<p class="attrib">Worked numbers: 10·sin(2πt) plus the 3rd harmonic, sampled at five instants. At t = ¼ the big wave peaks at 10 while the fast wave is at its trough — that subtraction is the flat top being carved.</p></div>
+<p><b>Bridge to linear algebra (Strang):</b> orthogonality here is exactly the dot product of perpendicular vectors being zero — except the "vectors" are whole functions and the dot product is an average over a period. Hold that thought; Lesson 4 cashes it in.</p>
+<div data-quiz="1"></div><button class="btn ghost doneBtn" data-complete="2">Mark Lesson 2 understood</button></section>
+
+<section class="lesson" id="l3"><div class="num">LESSON 3 · THE SQUARE WAVE</div><h2>Building a cliff out of hills</h2>
+<p class="hook">A digital signal is +1, then −1, with a vertical jump between. No sine wave has a vertical jump. So how can smooth hills ever add up to a cliff? Watch — and listen.</p>
+<div class="adept">
+<div class="card"><h3>Analogy — Feynman's string</h3><p>A plucked string vibrates in modes: whole string, halves, thirds — integer multiples only, because the ends are pinned (boundary conditions). Those modes are the <b>harmonics</b>. A square wave's recipe uses only odd harmonics: 1, 3, 5, 7…</p></div>
+<div class="card"><h3>Example — the recipe</h3><p>x(t) = (4/π)[ sin(2πt) + ⅓·sin(6πt) + ⅕·sin(10πt) + … ] for a ±1 wave with T = 1 s. No cosines (the wave is odd-symmetric), no even harmonics (half-wave symmetry). The fundamental alone carries over 81% of the power; high harmonics only sharpen the edges — which is why a cable that blocks high frequencies rounds off digital edges.</p></div>
+<div class="card"><h3>Honesty — Gibbs</h3><p>Near each jump the partial sum overshoots by about 9% of the jump height. Adding harmonics squeezes the overshoot narrower but never shorter. Stein &amp; Shakarchi treat this without hand-waving: convergence in energy is not convergence at every point.</p></div>
+</div>
+<div class="lab"><h3>Playground — harmonic builder + sound</h3><p class="hint">Predict before you drag: when you add the 3rd harmonic to the fundamental, does the top get flatter or pointier? (Lesson 2's dent is the clue.) Then push to 99 and hunt the Gibbs overshoot at the edge.</p>
+<canvas id="harmCv" data-ratio="0.42" aria-label="Square wave built from harmonics"></canvas>
+<canvas id="harmSpec" data-ratio="0.26" style="margin-top:10px" aria-label="Spectrum bars of harmonic amplitudes"></canvas>
+<div class="controls"><div class="ctl"><label>Highest odd harmonic = <span id="harmVal"></span></label><input type="range" id="harmN" min="1" max="99" step="2" value="1"></div>
+<div class="seg"><button id="sndSine">▶ Hear sine</button><button id="sndPartial">▶ Hear this sum</button><button id="sndSquare">▶ Hear square</button><button id="sndStop">■ Stop</button></div></div>
+<div class="readout" id="harmOut"></div></div>
+<p><b>What breaks without it:</b> if smooth waves could not build a cliff, Fourier's claim would fail on the most common signal in electronics. They can — the price is infinitely many of them, and a 9% ripple at the edge that never dies.</p>
+<div data-quiz="2"></div><button class="btn ghost doneBtn" data-complete="3">Mark Lesson 3 understood</button></section>
+
+<section class="lesson" id="l4"><div class="num">LESSON 4 · THE SIEVE</div><h2>How the recipe is extracted: multiply and average</h2>
+<p class="hook">Lesson 3 handed you the square wave's recipe. Who computed 4/π, 4/3π, 4/5π? A sieve: test the signal against one pure wave at a time and let orthogonality throw everything else away.</p>
+<div class="adept">
+<div class="card"><h3>Analogy — resonance</h3><p>Push a swing at its natural rhythm and the amplitude builds; push at any other rhythm and pushes cancel. A tuning fork, a radio tuner, and a lock-in amplifier all extract one frequency the same way: correlate with a reference and average. The sieve is resonance, done in arithmetic.</p></div>
+<div class="card"><h3>Mechanism</h3><p>Multiply the signal by a test sine at frequency k, then average over one period. Every ingredient except the matching one averages to zero (Lesson 2, fact 3). The matching ingredient multiplies by itself: sin² averages to ½, so double the average to recover its true amount.</p></div>
+<div class="card"><h3>Technical</h3><p>a₀ = (1/T)∫x dt (the DC average) · aₙ = (2/T)∫x·cos(nω₀t) dt · bₙ = (2/T)∫x·sin(nω₀t) dt. The integral is just a continuous average — the limit of adding many samples and dividing. <b>Strang's bridge:</b> each coefficient is a dot product of the signal with a basis wave; extraction <i>is</i> projection.</p></div>
+</div>
+<div class="lab"><h3>Playground — run the sieve on the square wave</h3><p class="hint">Pick a test frequency. Watch the product curve (signal × test wave) and its running average: it settles on the coefficient when the test matches an ingredient, and dies to zero when it doesn't. Try k = 2 — the square wave has no even harmonics.</p>
+<canvas id="sieveCv" data-ratio="0.44" aria-label="Sieve product and running average"></canvas>
+<div class="controls"><div class="ctl"><label>Test frequency k = <span id="sieveVal"></span> × fundamental</label><input type="range" id="sieveK" min="1" max="7" step="1" value="1"></div></div>
+<div class="readout" id="sieveOut"></div></div>
+<p><b>Azad's filter test:</b> a good recipe-finder needs filters that are <i>independent</i> (the banana filter reads only banana — orthogonality), <i>complete</i> (no missing filter — harmonics cover everything), and <i>combine-able</i> (re-blending returns the original — Lesson 3). The sieve passes all three.</p>
+<div data-quiz="3"></div><button class="btn ghost doneBtn" data-complete="4">Mark Lesson 4 understood</button></section>
+
+<section class="lesson" id="l5"><div class="num">LESSON 5 · THE WINDING MACHINE</div><h2>Sanderson's picture: wrap the signal around a circle</h2>
+<p class="hook">The sieve works, but it is arithmetic. Grant Sanderson (3Blue1Brown) found the picture: wind the signal's graph around a circle and watch its center of mass.</p>
+<div class="adept">
+<div class="card"><h3>Analogy — unmixing paint</h3><p>Sanderson opens with paint: mixing colors is easy, unmixing is the hard direction. Fourier analysis is the unmixer. His machine: take the signal over time, wrap it around a circle at a chosen <b>winding frequency</b>, and find the wound curve's center of mass (the amber dot).</p></div>
+<div class="card"><h3>Mechanism</h3><p>At most winding frequencies the curve wraps evenly and the center of mass sits at the origin. When the winding frequency matches an ingredient actually present, the bumps line up on one side and the center of mass swings out. Sweep the winding frequency, plot how far the center of mass moves, and that plot <i>is</i> the spectrum.</p></div>
+<div class="card"><h3>Why it is the same math</h3><p>Center of mass of the wound curve = average of signal × (cos, sin) at the winding frequency — the sieve of Lesson 4, drawn instead of computed. Two views, one mechanism.</p></div>
+</div>
+<div class="lab"><h3>Playground — wind a two-ingredient signal</h3><p class="hint">Signal: 0.8·cos(2π·2t) + 0.45·cos(2π·3t) — two ingredients, at 2 and 3 cycles. Sweep the winding frequency slowly from 0 to 5. Predict where the center of mass will swing out before you get there.</p>
+<canvas id="windCv" data-ratio="0.46" aria-label="Winding machine with center of mass and spectrum trace"></canvas>
+<div class="controls"><div class="ctl"><label>Winding frequency = <span id="windVal"></span> cycles</label><input type="range" id="windF" min="0" max="5" step="0.02" value="0.6"></div></div>
+<div class="readout" id="windOut"></div></div>
+<p class="attrib">Source: 3Blue1Brown, "But what is the Fourier Transform?" (2018). The signal here is chosen so the peaks land on whole numbers you can verify against the recipe above.</p>
+<div data-quiz="4"></div><button class="btn ghost doneBtn" data-complete="5">Mark Lesson 5 understood</button></section>
+
+<section class="lesson" id="l6"><div class="num">LESSON 6 · YOUR WAVE, YOUR SHAPE</div><h2>Draw anything periodic — get its recipe live</h2>
+<p class="hook">Fourier's 1807 claim, the one Lagrange rejected: <i>any</i> periodic shape — even one with corners, even one you scribble — is a sum of sines and cosines. Dirichlet vindicated him in 1829. Test the claim with your own hand.</p>
+<div class="lab"><h3>Playground — sketch one period</h3><p class="hint">Drag on the graph to draw one period. The tool runs the sieve (Lesson 4) on your sketch, lists the recipe, and rebuilds it from N harmonics. Fewer harmonics = smoother, rounder corners.</p>
+<canvas id="drawCv" data-ratio="0.42" aria-label="Draw a periodic wave and see its Fourier reconstruction"></canvas>
+<div class="controls"><div class="seg"><button data-preset="square">Square</button><button data-preset="triangle">Triangle</button><button data-preset="saw">Sawtooth</button><button data-preset="pulse">Pulse</button></div>
+<div class="ctl"><label>Rebuild with harmonics up to N = <span id="drawVal"></span></label><input type="range" id="drawN" min="1" max="30" step="1" value="8"></div></div>
+<div class="readout" id="drawOut"></div></div>
+<div class="adept">
+<div class="card"><h3>Why it is true — coordinates</h3><p>Think of a function as a vector with infinitely many coordinates (its values at every instant). Harmonics are perpendicular axes in that space; coefficients are coordinates along them. Adding harmonics shrinks the leftover error energy toward zero — completeness, in Stein &amp; Shakarchi's honest sense.</p></div>
+<div class="card"><h3>Plain English</h3><p>Time domain and frequency domain are two languages for the same information. Translating loses nothing; each language makes different facts obvious. A cliff is obvious in time; its recipe is obvious in frequency.</p></div>
+</div>
+<div class="lab"><h3>Playground — epicycles redraw a shape</h3><p class="hint">The complex form x(t) = Σ cₙ·e<sup>inω₀t</sup> says: a closed curve is rotating circles chained tip-to-tail, each circle one harmonic. Fewer circles, rounder heart.</p>
+<canvas id="epiCv" data-ratio="0.5" aria-label="Epicycles redrawing a heart shape"></canvas>
+<div class="controls"><div class="ctl"><label>Circles used = <span id="epiVal"></span></label><input type="range" id="epiN" min="1" max="40" step="1" value="14"></div>
+<button class="btn ghost" id="epiPlay">Pause</button></div></div>
+<div data-quiz="5"></div><button class="btn ghost doneBtn" data-complete="6">Mark Lesson 6 understood</button></section>
+
+<section class="lesson" id="l7"><div class="num">LESSON 7 · THE SCOREBOARD</div><h2>Spectrum: the recipe as a list of strengths</h2>
+<p class="hook">Newton split light with a prism and called the result a <i>spectrum</i>. The spectrum of a signal is the same move: test every frequency, write down how strongly each one answered. The result is a vector — a scoreboard.</p>
+<div class="adept">
+<div class="card"><h3>Example — amplitude vs power</h3><p>Square-wave amplitudes by harmonic: [1.27, 0, 0.42, 0, 0.25]. Square them for power: [1.62, 0, 0.18, 0, 0.06]. Power is what heats resistors and what your ear roughly reports; it also obeys <b>Parseval</b>: total power in time = total power in frequency — Pythagoras in infinite dimensions (Strang's bridge again).</p></div>
+<div class="card"><h3>Density</h3><p>When energy smears across a band instead of sitting on one frequency, report <b>power per Hz</b> — spectrum density. And a finite observation window blurs the scoreboard: watch for only 3 minutes and a 60-second rhythm is a smudge; watch 10 minutes and it sharpens into a spike. Slow rhythms need long windows.</p></div>
+</div>
+<div class="lab"><h3>Playground — find the hidden beacon</h3><p class="hint">Synthetic network traffic: random bursts plus a command-and-control beacon pinging every 60 s. In the time graph it hides in the noise. In the spectrum it cannot hide. Drag the observation window and watch the spike at 1/60 Hz ≈ 0.0167 Hz sharpen.</p>
+<canvas id="beaconCv" data-ratio="0.52" aria-label="Noisy traffic with hidden 60 second beacon and its spectrum"></canvas>
+<div class="controls"><div class="ctl"><label>Observation window = <span id="beaconVal"></span> s</label><input type="range" id="beaconW" min="180" max="900" step="60" value="600"></div>
+<div class="seg"><button id="beaconToggle">Hide the beacon</button></div></div>
+<div class="readout" id="beaconOut"></div></div>
+<p><b>What breaks without it:</b> rhythmic malware loops and beaconing are nearly invisible packet-by-packet; periodicity is exactly the property the spectrum is built to expose. This is the same math your oscilloscope's FFT button runs (Lesson 10).</p>
+<div data-quiz="6"></div><button class="btn ghost doneBtn" data-complete="7">Mark Lesson 7 understood</button></section>
+
+<section class="lesson" id="l8"><div class="num">LESSON 8 · DERIVATIVES OF SINE</div><h2>Why the slope of sine is cosine — from the circle, not a rule</h2>
+<p class="hook">Start where the confusion usually starts. <b>x is an angle.</b> At x = 0 the dot sits at (1, 0) — far right of the unit circle. Sine of x is the dot's <b>height</b>. As x grows the dot travels counterclockwise. The derivative asks one question: <i>right now, how fast is the height changing?</i></p>
+<div class="adept">
+<div class="card"><h3>The mechanism</h3><p>The dot's velocity always points along the tangent — perpendicular to the radius. At angle x the radius direction is (cos x, sin x), so the tangent direction is (−sin x, cos x). The <b>vertical component of velocity is cos x</b>. That is the whole proof: d/dx sin x = cos x because cos x is literally how fast the height is rising.</p></div>
+<div class="card"><h3>Check the extremes</h3><p>At x = 0: dot at (1,0), moving straight up, height rising fastest → slope = cos 0 = 1. At x = π/2: dot at the top (0,1), moving purely sideways, height momentarily frozen → slope = cos(π/2) = 0. At x = π: moving straight down → slope = −1. Drag the slider and watch the tangent bar flatten exactly at the top.</p></div>
+<div class="card"><h3>What each derivative means</h3><p>1st: how fast height changes (velocity). 2nd: how fast <i>that</i> changes (acceleration — speeding up, easing off, or accelerating downward). 3rd: how fast the acceleration changes (jerk). 4th: how fast the jerk changes. For circular motion each layer is the same wave rotated a quarter-turn, so four layers return you to sine: sin → cos → −sin → −cos → sin.</p></div>
+</div>
+<div class="lab"><h3>Playground — slope meter on the circle</h3><p class="hint">Drag x. Left: the dot, its radius, and its velocity arrow. Right: the sine hill with its tangent bar; the amber trace below plots the slope itself — it draws cosine.</p>
+<canvas id="slopeCv" data-ratio="0.55" aria-label="Unit circle, sine curve, tangent and slope trace"></canvas>
+<div class="controls"><div class="ctl"><label>x (angle) = <span id="slopeVal"></span> rad</label><input type="range" id="slopeX" min="0" max="6.283" step="0.01" value="0"></div></div>
+<div class="readout" id="slopeOut"></div>
+<div class="seg" style="margin-top:14px" id="derivSeg"><button data-d="0" class="on">sin x</button><button data-d="1">1st: cos x</button><button data-d="2">2nd: −sin x</button><button data-d="3">3rd: −cos x</button><button data-d="4">4th: sin x</button></div>
+<canvas id="derivCv" data-ratio="0.34" style="margin-top:10px" aria-label="Derivative loop graph"></canvas>
+<div class="readout" id="derivOut"></div></div>
+<p><b>Contrast:</b> differentiate x³ repeatedly and it dies (3x², 6x, 6, 0). Sine never dies because circular motion never runs out — each derivative is the same motion viewed a quarter-turn later. With sin(3x) the loop is identical but each step multiplies by 3: faster wheel, proportionally faster height change. This smoothness is also why sine-based features train well in ML: slopes exist everywhere and never explode.</p>
+<div data-quiz="7"></div><button class="btn ghost doneBtn" data-complete="8">Mark Lesson 8 understood</button></section>
+
+<section class="lesson" id="l9"><div class="num">LESSON 9 · TWO KINDS OF INFINITE SUM</div><h2>Taylor builds locally; Fourier builds globally</h2>
+<p class="hook">Both are infinite series — sums that never end but settle. They differ in what they know: Taylor knows everything about <i>one point</i>; Fourier knows the <i>whole period</i>.</p>
+<div class="adept">
+<div class="card"><h3>Taylor — polynomials from one point</h3><p>sin x = x − x³/3! + x⁵/5! − … uses derivatives at x = 0 only. Near 0 it is superb; far away it needs ever more terms, and at a jump (the square wave's cliff) the derivative is infinite — Taylor cannot even start.</p></div>
+<div class="card"><h3>Fourier — sines from the whole period</h3><p>Coefficients come from averaging over the entire period (the sieve), so corners and cliffs are handled — at the price of needing periodicity. Euler connects the worlds: e<sup>iθ</sup> = cos θ + i·sin θ, which is why the complex form Σ cₙe<sup>inω₀t</sup> packs sine and cosine into one rotating arrow — the epicycles of Lesson 6.</p></div>
+</div>
+<div class="lab"><h3>Playground — the race</h3><p class="hint">Left: Taylor approximating sin x, terms added. Right: Fourier approximating the square wave, harmonics added. Same term count, different knowledge. Watch where each one fails: Taylor far from 0, Fourier only at the cliff edge (Gibbs).</p>
+<canvas id="raceCv" data-ratio="0.42" aria-label="Taylor versus Fourier approximation race"></canvas>
+<div class="controls"><div class="ctl"><label>Terms = <span id="raceVal"></span></label><input type="range" id="raceN" min="1" max="9" step="1" value="3"></div></div>
+<div class="readout" id="raceOut"></div></div>
+<div data-quiz="8"></div><button class="btn ghost doneBtn" data-complete="9">Mark Lesson 9 understood</button></section>
+
+<section class="lesson" id="l10"><div class="num">LESSON 10 · WHERE IT EARNS ITS KEEP</div><h2>Timbre, tuning, JPEG, beacons — and your oscilloscope</h2>
+<div class="adept">
+<div class="card"><h3>Audio</h3><p>Same pitch, different instrument = same fundamental, different harmonic recipe (Feynman's timbre). MP3 exploits the spectrum directly, discarding frequencies your ear masks anyway.</p></div>
+<div class="card"><h3>Radio &amp; images</h3><p>Tuning a radio <i>is</i> computing one Fourier coefficient at the station's frequency (the sieve, in hardware). JPEG splits the image into 8×8 blocks and keeps the strong spatial frequencies — slow brightness changes — discarding fine detail. Bracewell's <i>The Fourier Transform and Its Applications</i> is the engineering dictionary for these pairs.</p></div>
+<div class="card"><h3>Security &amp; ML</h3><p>Beaconing (Lesson 7), rhythmic malware loops, and spectral features for anomaly detection. In ML, Fourier features fight spectral bias: positional encodings and NeRF feed sines of many frequencies so networks can represent sharp detail.</p></div>
+</div>
+<div class="lab"><h3>Playground — oscilloscope FFT view</h3><p class="hint">Like the FFT button on a TBS2000: time domain on top, spectrum below. Pick a signal, set its fundamental, then drag the cursor across the spectrum and read what is actually there.</p>
+<canvas id="scopeCv" data-ratio="0.58" aria-label="Oscilloscope time and spectrum view with cursor"></canvas>
+<div class="controls">
+<div class="ctl"><label>Signal</label><select id="scopeType"><option value="square">Square wave</option><option value="sine">Pure sine</option><option value="mix">Sine + 3rd harmonic</option><option value="saw">Sawtooth</option></select></div>
+<div class="ctl"><label>Fundamental = <span id="scopeFVal"></span> Hz</label><input type="range" id="scopeF" min="100" max="500" step="10" value="200"></div>
+<div class="ctl"><label>Cursor at harmonic = <span id="scopeCVal"></span></label><input type="range" id="scopeC" min="1" max="9" step="1" value="1"></div></div>
+<div class="readout" id="scopeOut"></div></div>
+<p><b>The heat it came from:</b> Fourier's <i>Analytical Theory of Heat</i> (1822) decomposed a heated bar's temperature into sine modes, each decaying at its own rate — high modes (sharp hot spots) die fast, which is why heat smooths. The theorem was born from physics, rejected by Lagrange, and is now inside your scope, your phone, and this page.</p>
+<div data-quiz="9"></div><button class="btn ghost doneBtn" data-complete="10">Mark Lesson 10 understood</button></section>
+
+<section class="lesson" id="review"><div class="num">CUMULATIVE REVIEW</div><h2>Gutchecks — five seconds each, Azad-style</h2>
+<p class="hook">Answer from mechanism, not memory. Each feedback names the misconception behind the tempting wrong answer.</p>
+<div data-quiz="10"></div><div data-quiz="11"></div><div data-quiz="12"></div><div data-quiz="13"></div><div data-quiz="14"></div><div data-quiz="15"></div>
+<div class="readout" id="scoreOut">Score: 0 correct so far (this visit).</div></section>
+
+<footer id="sources"><h2>Sources — the teachers behind the metaphors</h2>
+<ul>
+<li>Grant Sanderson, 3Blue1Brown — "But what is the Fourier Transform?" (2018): the winding machine, center of mass, unmixing paint.</li>
+<li>Kalid Azad, BetterExplained — "An Interactive Guide to the Fourier Transform": smoothie/recipe, independent–complete–combine-able filters, ADEPT, colorized equations, gutchecks.</li>
+<li>Joseph Fourier — <i>The Analytical Theory of Heat</i> (1822): heat modes decaying at their own rates; Lagrange's rejection, Dirichlet's 1829 vindication.</li>
+<li>Richard Feynman — <i>Lectures on Physics</i>, Vol. I, Ch. 50 (Harmonics): plucked-string modes, timbre as harmonic recipe.</li>
+<li>Ronald Bracewell — <i>The Fourier Transform and Its Applications</i>: transform pairs as a dictionary, engineering rigor.</li>
+<li>Elias Stein &amp; Rami Shakarchi — <i>Fourier Analysis</i> (Princeton Lectures): completeness and convergence honesty, Gibbs included.</li>
+<li>Gilbert Strang, MIT — Fourier series as projection onto an orthogonal basis; Parseval as Pythagoras.</li>
+</ul>
+<p>All graphs, coefficients, spectra, and sounds on this page are computed live from the formulas shown — drag a slider and the numbers you see are the numbers the math produces.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const TAU=Math.PI*2, redraws=[];
+function ctxOf(cv){const r=parseFloat(cv.dataset.ratio||0.42),w=cv.clientWidth||600,h=Math.round(w*r),d=Math.min(2,window.devicePixelRatio||1);
+ cv.style.height=h+"px";cv.width=w*d;cv.height=h*d;const c=cv.getContext("2d");c.scale(d,d);c.clearRect(0,0,w,h);return[c,w,h];}
+function scaler(w,h,x0,x1,y0,y1,pad){pad=pad||34;return{x:v=>pad+(v-x0)/(x1-x0)*(w-2*pad),y:v=>h-pad-(v-y0)/(y1-y0)*(h-2*pad),pad};}
+function axes(c,w,h,s,x0,x1,y0,y1){c.strokeStyle="#24404c";c.lineWidth=1;c.beginPath();
+ if(y0<0&&y1>0){c.moveTo(s.pad,s.y(0));c.lineTo(w-s.pad,s.y(0));}
+ if(x0<0&&x1>0){c.moveTo(s.x(0),s.pad);c.lineTo(s.x(0),h-s.pad);}
+ c.stroke();c.strokeStyle="#16262e";for(let i=1;i<4;i++){const gx=s.pad+i*(w-2*s.pad)/4,gy=s.pad+i*(h-2*s.pad)/4;
+ c.beginPath();c.moveTo(gx,s.pad);c.lineTo(gx,h-s.pad);c.moveTo(s.pad,gy);c.lineTo(w-s.pad,gy);c.stroke();}}
+function plot(c,s,fn,x0,x1,color,lw,dash){c.strokeStyle=color;c.lineWidth=lw||2.4;c.setLineDash(dash||[]);c.beginPath();
+ for(let i=0;i<=400;i++){const x=x0+(x1-x0)*i/400,px=s.x(x),py=s.y(fn(x));i?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();c.setLineDash([]);}
+function label(c,t,x,y,col){c.fillStyle=col||"#9db4b0";c.font="12px 'IBM Plex Mono',monospace";c.fillText(t,x,y);}
+const fmt=(v,n)=>(+v).toFixed(n==null?2:n);
+
+/* concept map + progress (in-memory) */
+const LESSONS=["The wheel","Why sine?","Square wave","The sieve","Winding machine","Draw your own","Scoreboard","Derivatives of sine","Taylor vs Fourier","Applications + scope"];
+const done=new Set();
+LESSONS.forEach((t,i)=>{const b=document.createElement("button");b.className="node";b.id="node"+(i+1);
+ b.innerHTML="<small>LESSON "+(i+1)+"</small>"+t;b.onclick=()=>$("l"+(i+1)).scrollIntoView();$("mapGrid").appendChild(b);});
+function progress(){$("progBar").style.width=(done.size*10)+"%";
+ $("progTxt").textContent=done.size+" of 10 lessons marked understood"+(done.size===10?" — full recipe acquired.":"");}
+$$("[data-complete]").forEach(b=>b.onclick=()=>{const n=+b.dataset.complete;
+ done.has(n)?done.delete(n):done.add(n);$("node"+n).classList.toggle("done",done.has(n));
+ b.textContent=done.has(n)?"✓ Understood — tap to undo":"Mark Lesson "+n+" understood";progress();});
+
+/* notation cards */
+const SYMS={"ω":["omega — angular frequency","Frequency measured in radians per second instead of laps per second: ω = 2πf₀.","A 1 Hz wheel sweeps ω = 6.28 rad/s.","Without it every formula carries stray 2π factors."],
+"φ":["phi — phase","Where in its lap the wave starts; a head start measured as an angle.","φ = 90° turns sine into cosine.","Without it you cannot say <i>when</i> peaks happen, only how often."],
+"T":["T — period","Seconds for one full repetition: f(t+T) = f(t).","A 60 s beacon has T = 60 s, f₀ = 1/60 Hz.","Without a period there is no fundamental to build harmonics on."],
+"aₙ / bₙ":["coefficients — the recipe amounts","How much cosine (aₙ) and sine (bₙ) of harmonic n the signal contains.","Square wave: b₁ = 4/π ≈ 1.27, b₃ = 4/3π ≈ 0.42.","Without them the recipe is a list of ingredients with no quantities."],
+"∫":["integral — continuous average","Add up infinitely many thin slices; divided by T it is an average over one period.","(1/T)∫x dt is the signal's DC level.","Without it the sieve (Lesson 4) has no way to average."],
+"Σ":["sigma — sum","Add the terms that follow, over the index shown.","Σ bₙ sin(nω₀t) = rebuild the signal from its recipe.","Without it 'infinite series' has no shorthand."],
+"e^{iθ}":["Euler's rotating arrow","cos θ + i·sin θ: a unit arrow at angle θ. Multiplying by e^{iθ} rotates.","e^{iπ} = −1: half a turn flips the arrow.","Without it sine and cosine need separate bookkeeping (epicycles, Lesson 6)."]};
+Object.keys(SYMS).forEach(k=>{const b=document.createElement("button");b.textContent=k;
+ b.onclick=()=>{const s=SYMS[k],card=$("symCard");card.className="card show";
+  card.innerHTML="<h3>"+s[0]+"</h3><p><b>What:</b> "+s[1]+"</p><p><b>Tiny example:</b> "+s[2]+"</p><p><b>What breaks without it:</b> "+s[3]+"</p>";};
+ $("symbols").appendChild(b);});
+
+/* quizzes */
+const QUIZ=[
+["A wheel spins at f₀ = 2 Hz. Its period T is…",["2 s","0.5 s","6.28 s"],1,"T = 1/f₀ = 0.5 s per lap. The 6.28 answer confuses ω (radians/sec) with period — different ruler, same wheel."],
+["Average of sin(t)·sin(5t) over a full period?",["0.5","0","It depends on amplitude"],1,"Different frequencies are orthogonal: positive and negative products cancel exactly. That cancellation is what makes the sieve possible. (Same frequency would give 0.5.)"],
+["Adding the 3rd harmonic to the fundamental makes the square wave's top…",["Pointier","Flatter — the fast wave's trough carves the peak","Taller everywhere"],1,"At the fundamental's peak the 3rd harmonic is at its trough, so subtraction flattens the top. Lesson 2's dent, doing real work."],
+["The sieve tests a square wave at k = 2 (even harmonic). The running average settles at…",["4/2π ≈ 0.64","0 — there is no even harmonic to find","1.27, same as k = 1"],1,"Half-wave symmetry means even harmonics are absent; orthogonality averages the product to zero. A zero is information: that ingredient is not in the recipe."],
+["In the winding machine, the center of mass swings far from the origin when…",["Winding frequency is very high","Winding frequency matches an ingredient present in the signal","The signal is loud"],1,"Matching frequency lines the bumps up on one side. Loudness scales the swing; only a match creates it."],
+["You sketch a wave with a sharp corner and rebuild from 3 harmonics. The rebuild will…",["Match exactly — 3 harmonics suffice for any shape","Round the corner; sharp features live in high harmonics","Fail completely"],1,"Low harmonics carry bulk shape, high harmonics carry edges. Corners are edge information."],
+["A beacon pings every 60 s but you only watch 90 s. The spectrum spike will be…",["Sharp at 0.0167 Hz","Blurred or missing — the window is too short for that rhythm","At 60 Hz"],1,"Frequency resolution is ~1/window. Slow rhythms need long windows. And 1/60 Hz is not 60 Hz — period and frequency are reciprocals."],
+["At x = π/2 the dot is at the top of the circle. The slope of sine there is…",["1 — sine is at its maximum","0 — the dot moves purely sideways, height frozen","−1"],1,"Maximum height does not mean maximum slope; it means slope zero. The velocity arrow is horizontal there."],
+["Taylor series fails on the square wave because…",["Polynomials are too slow to compute","It needs derivatives at one point, and at the jump the derivative is infinite","Square waves are not functions"],1,"Taylor's knowledge is local. Fourier averages over the whole period, so cliffs are survivable (with Gibbs ripple)."],
+["Tuning a radio to a station is, mathematically…",["Amplifying everything equally","Computing one Fourier coefficient at that frequency","Removing the carrier by hand"],1,"The tuner correlates the incoming signal with a reference at the station's frequency and averages — the sieve in hardware."],
+["Gutcheck: transform of [1, 0, 0, 0] (a single spike) is…",["[1,0,0,0] — spike stays spike","Flat — every frequency equally present","Zero everywhere"],1,"A spike at one instant needs all frequencies conspiring; dually, a pure tone spreads over all time. Sharp in one domain = spread in the other."],
+["Gutcheck: a signal's spectrum shows one bar. In time it must be…",["A square wave","A pure sine (plus maybe DC)","Noise"],1,"One ingredient in the recipe means one pure wave in the bowl."],
+["Doubling every harmonic amount in a recipe does what to the signal?",["Doubles its frequency","Doubles its amplitude, same shape","Shifts it in time"],1,"Amounts are sizes, not speeds. Frequency lives in which harmonics are present, not how much."],
+["The 9% Gibbs overshoot as you add harmonics…",["Shrinks to zero in height","Narrows but keeps its height","Grows"],1,"Energy convergence is not pointwise convergence — Stein & Shakarchi's honesty point."],
+["sin(3x) differentiated once gives…",["cos(3x)","3·cos(3x)","−3·sin(3x)"],1,"Faster wheel, proportionally faster height change: the ×3 is the chain rule seeing the wheel spin 3× faster."],
+["Parseval's theorem says…",["Frequencies must be integers","Total power in time equals total power in frequency","Phase does not matter"],1,"Pythagoras in infinite dimensions: the recipe's squared amounts sum to the signal's power. Nothing is lost in translation."]];
+let score=0;const answered=new Set();
+$$("[data-quiz]").forEach(box=>{const i=+box.dataset.quiz,q=QUIZ[i];
+ box.className="quiz";box.innerHTML='<div class="qtag">GUTCHECK '+(i+1)+' / 16</div><p>'+q[0]+'</p><div class="opts"></div><div class="feedback"></div>';
+ const opts=box.querySelector(".opts"),fb=box.querySelector(".feedback");
+ q[1].forEach((t,j)=>{const b=document.createElement("button");b.textContent=t;
+  b.onclick=()=>{$$("button",opts).forEach(x=>x.classList.remove("right","wrong"));
+   b.classList.add(j===q[2]?"right":"wrong");
+   if(j===q[2]&&!answered.has(i)){answered.add(i);score++;$("scoreOut").textContent="Score: "+score+" correct so far (this visit).";}
+   fb.className="feedback show";fb.innerHTML=(j===q[2]?"<b>Yes.</b> ":"<b>Not quite — here is the mechanism.</b> ")+q[3];};
+  opts.appendChild(b);});});
+
+/* ---- Lesson 1 wheel ---- */
+let wheelT=0,wheelPlay=true;
+function drawWheel(){const[c,w,h]=ctxOf($("wheelCv")),A=+$("wA").value,f=+$("wF").value,phi=+$("wP").value*Math.PI/180;
+ $("wAVal").textContent=fmt(A);$("wFVal").textContent=fmt(f,1);$("wPVal").textContent=$("wP").value;
+ const cx=w*0.2,cy=h/2,R=Math.min(w*0.15,h*0.38),ang=TAU*f*wheelT+phi;
+ c.strokeStyle="#24404c";c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+ const px=cx+R*Math.cos(ang),py=cy-R*Math.sin(ang);
+ c.strokeStyle="#4fd8e8";c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();
+ c.fillStyle="#ffb454";c.beginPath();c.arc(px,py,6,0,TAU);c.fill();
+ const x0=w*0.4,x1=w-16;c.strokeStyle="#24404c";c.beginPath();c.moveTo(x0,cy);c.lineTo(x1,cy);c.stroke();
+ c.strokeStyle="#53e0a0";c.lineWidth=2.6;c.beginPath();
+ for(let i=0;i<=300;i++){const u=i/300,t=wheelT-(1-u)*2,y=A*Math.sin(TAU*f*t+phi);
+  const X=x0+u*(x1-x0),Y=cy-y*R/1.5;i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ c.strokeStyle="rgba(255,180,84,.55)";c.setLineDash([4,4]);c.beginPath();c.moveTo(px,py);c.lineTo(x1,py);c.stroke();c.setLineDash([]);
+ label(c,"height = A·sin(ωt+φ)",x0,22,"#53e0a0");
+ $("wheelEq").innerHTML='y = <span class="s-amp">'+fmt(A)+'</span>·sin(<span class="s-freq">'+fmt(TAU*f)+'·t</span> + <span class="s-phase">'+fmt(phi)+' rad</span>) &nbsp; T = '+fmt(1/f)+' s &nbsp; ω = 2π·'+fmt(f,1)+' = '+fmt(TAU*f)+' rad/s';}
+["wA","wF","wP"].forEach(id=>$(id).addEventListener("input",drawWheel));
+$("wheelPlay").onclick=e=>{wheelPlay=!wheelPlay;e.target.textContent=wheelPlay?"Pause":"Play";};
+redraws.push(drawWheel);
+
+/* ---- Lesson 2 sum + orthogonality ---- */
+function drawSum(){const[c,w,h]=ctxOf($("sumCv")),a3=+$("sumA3").value,k=+$("orthK").value;
+ $("sumVal").textContent=fmt(a3);$("orthVal").textContent=k;
+ const s=scaler(w,h,0,1,-1.7,1.7);axes(c,w,h,s,0,1,-1.7,1.7);
+ plot(c,s,t=>Math.sin(TAU*t),0,1,"rgba(79,216,232,.5)",1.6,[5,4]);
+ plot(c,s,t=>a3*Math.sin(3*TAU*t),0,1,"rgba(195,155,255,.6)",1.6,[5,4]);
+ plot(c,s,t=>Math.sin(TAU*t)+a3*Math.sin(3*TAU*t),0,1,"#53e0a0",3);
+ label(c,"fundamental",s.x(0.03),s.y(1.45),"#4fd8e8");label(c,"sum",s.x(0.8),s.y(1.45),"#53e0a0");
+ let acc=0;const N=4000;for(let i=0;i<N;i++){const t=i/N;acc+=Math.sin(TAU*t)*Math.sin(k*TAU*t);}
+ $("orthOut").textContent="average of sin(t)·sin("+k+"t) over one period = "+fmt(acc/N,4)+(k===1?"  (= ½ — same frequency, full overlap)":"  (= 0 — orthogonal, they ignore each other)");
+ const ts=[0,1/12,1/6,1/4,1/3];let html="<tr><th>t</th><th>10·sin(2πt)</th><th>"+fmt(a3*10,1)+"·sin(6πt)</th><th>sum</th></tr>";
+ ts.forEach(t=>{const u=10*Math.sin(TAU*t),v=a3*10*Math.sin(3*TAU*t);
+  html+="<tr><td>"+fmt(t,3)+"</td><td>"+fmt(u)+"</td><td>"+fmt(v)+"</td><td><b>"+fmt(u+v)+"</b></td></tr>";});
+ $("sumTable").innerHTML=html;}
+["sumA3","orthK"].forEach(id=>$(id).addEventListener("input",drawSum));redraws.push(drawSum);
+
+/* ---- Lesson 3 harmonic builder + sound ---- */
+function squarePartial(t,N){let y=0;for(let n=1;n<=N;n+=2)y+=(4/(Math.PI*n))*Math.sin(n*TAU*t);return y;}
+function drawHarm(){const N=+$("harmN").value;$("harmVal").textContent=N;
+ const[c,w,h]=ctxOf($("harmCv")),s=scaler(w,h,0,1,-1.45,1.45);axes(c,w,h,s,0,1,-1.45,1.45);
+ plot(c,s,t=>Math.sin(TAU*t)>=0?1:-1,0,1,"rgba(157,180,176,.55)",1.6,[6,4]);
+ plot(c,s,t=>squarePartial(t,N),0,1,"#ffb454",3);
+ label(c,"target square",s.x(0.03),s.y(1.3));label(c,"partial sum to n="+N,s.x(0.62),s.y(1.3),"#ffb454");
+ const[c2,w2,h2]=ctxOf($("harmSpec")),s2=scaler(w2,h2,0,16,0,1.45);axes(c2,w2,h2,s2,0,16,0,1.45);
+ for(let n=1;n<=15;n+=2){const amp=4/(Math.PI*n),on=n<=N;
+  c2.fillStyle=on?"#53e0a0":"#24404c";const bw=(w2-68)/16*0.62;
+  c2.fillRect(s2.x(n)-bw/2,s2.y(amp),bw,s2.y(0)-s2.y(amp));label(c2,""+n,s2.x(n)-4,h2-12);}
+ label(c2,"harmonic amplitude 4/(πn), odd n only",s2.pad,18,"#53e0a0");
+ let peak=0;for(let i=0;i<=2000;i++){const t=i/2000*0.25;peak=Math.max(peak,squarePartial(t,N));}
+ let power=0;for(let n=1;n<=N;n+=2)power+=Math.pow(4/(Math.PI*n),2)/2;
+ $("harmOut").textContent="harmonics used: "+((N+1)/2)+" · peak near edge = "+fmt(peak,3)+(N>=9?" (Gibbs overshoot "+fmt((peak-1)*50,1)+"% of the 2-unit jump — it narrows, never shrinks)":" (add harmonics past 9 and watch the edge peak settle near 1.179, the Gibbs overshoot)")+" · power captured = "+fmt(power*100,1)+"% of total (fundamental alone: 81.1%)";}
+$("harmN").addEventListener("input",drawHarm);redraws.push(drawHarm);
+let AC=null,oscNodes=[];
+function stopSound(){oscNodes.forEach(n=>{try{n.stop()}catch(e){}});oscNodes=[];}
+function playTone(kind){stopSound();AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+ const g=AC.createGain();g.gain.value=0.12;g.connect(AC.destination);const f0=220;
+ if(kind==="square"||kind==="sine"){const o=AC.createOscillator();o.type=kind;o.frequency.value=f0;o.connect(g);o.start();oscNodes=[o];return;}
+ const N=+$("harmN").value;for(let n=1;n<=Math.min(N,31);n+=2){const o=AC.createOscillator(),og=AC.createGain();
+  o.type="sine";o.frequency.value=f0*n;og.gain.value=1/n;o.connect(og);og.connect(g);o.start();oscNodes.push(o);}}
+$("sndSine").onclick=()=>playTone("sine");$("sndSquare").onclick=()=>playTone("square");
+$("sndPartial").onclick=()=>playTone("partial");$("sndStop").onclick=stopSound;
+
+/* ---- Lesson 4 sieve ---- */
+function drawSieve(){const k=+$("sieveK").value;$("sieveVal").textContent=k;
+ const[c,w,h]=ctxOf($("sieveCv")),s=scaler(w,h,0,1,-1.35,1.35);axes(c,w,h,s,0,1,-1.35,1.35);
+ const sig=t=>Math.sin(TAU*t)>=0?1:-1;
+ plot(c,s,t=>sig(t)*Math.sin(k*TAU*t),0,1,"rgba(79,216,232,.75)",2);
+ c.strokeStyle="#ffb454";c.lineWidth=3;c.beginPath();let acc=0;const N=800;
+ for(let i=0;i<=N;i++){const t=i/N;if(i>0)acc+=sig((i-0.5)/N)*Math.sin(k*TAU*(i-0.5)/N)/N;
+  const X=s.x(t),Y=s.y(2*acc);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ label(c,"signal × sin("+k+"·2πt)",s.x(0.03),s.y(1.22),"#4fd8e8");
+ label(c,"2 × running average → b"+k,s.x(0.55),s.y(1.22),"#ffb454");
+ const exact=k%2===1?4/(Math.PI*k):0;
+ $("sieveOut").textContent="b"+k+" = 2 × average = "+fmt(2*acc,4)+" · exact value "+(k%2===1?"4/("+k+"π) = "+fmt(exact,4):"0 (no even harmonics)")+" · "+(k%2===1?"the average settles on the recipe amount":"the average dies to zero — ingredient absent");}
+$("sieveK").addEventListener("input",drawSieve);redraws.push(drawSieve);
+
+/* ---- Lesson 5 winding ---- */
+const windSig=t=>0.8*Math.cos(2*TAU*t)+0.45*Math.cos(3*TAU*t);
+function comAt(f){let x=0,y=0;const N=600;for(let i=0;i<N;i++){const t=i/N,g=windSig(t),a=-TAU*f*t;
+ x+=g*Math.cos(a)/N;y+=g*Math.sin(a)/N;}return[x,y];}
+function drawWind(){const f=+$("windF").value;$("windVal").textContent=fmt(f);
+ const[c,w,h]=ctxOf($("windCv"));const cx=w*0.27,cy=h*0.52,R=Math.min(w*0.2,h*0.34)/1.45;
+ c.strokeStyle="#24404c";c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+ c.strokeStyle="#4fd8e8";c.lineWidth=2;c.beginPath();
+ for(let i=0;i<=600;i++){const t=i/600,g=windSig(t),a=-TAU*f*t,X=cx+g*R*Math.cos(a),Y=cy-g*R*Math.sin(a);
+  i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ const[mx,my]=comAt(f);c.fillStyle="#ffb454";c.beginPath();c.arc(cx+mx*R,cy-my*R,7,0,TAU);c.fill();
+ c.strokeStyle="rgba(255,180,84,.6)";c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+mx*R,cy-my*R);c.stroke();
+ label(c,"wound curve + center of mass",14,20,"#4fd8e8");
+ const sx0=w*0.55,sx1=w-16,sy1=h-34,sy0=34;
+ c.strokeStyle="#24404c";c.beginPath();c.moveTo(sx0,sy1);c.lineTo(sx1,sy1);c.stroke();
+ c.strokeStyle="#53e0a0";c.lineWidth=2.6;c.beginPath();
+ for(let i=0;i<=250;i++){const ff=i/250*5,[a,b]=comAt(ff),m=Math.hypot(a,b);
+  const X=sx0+ff/5*(sx1-sx0),Y=sy1-m/0.5*(sy1-sy0);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ const cur=Math.hypot(mx,my),curX=sx0+f/5*(sx1-sx0);
+ c.fillStyle="#ffb454";c.beginPath();c.arc(curX,sy1-cur/0.5*(sy1-sy0),5,0,TAU);c.fill();
+ label(c,"|center of mass| vs winding freq",sx0,20,"#53e0a0");
+ [0,1,2,3,4,5].forEach(n=>label(c,""+n,sx0+n/5*(sx1-sx0)-3,h-12));
+ $("windOut").textContent="winding at "+fmt(f)+" cycles → center of mass distance = "+fmt(cur,3)+
+  (Math.abs(f-2)<0.06?" · peak: the 0.8·cos(2) ingredient, distance ≈ 0.8/2 = 0.40":
+   Math.abs(f-3)<0.06?" · peak: the 0.45·cos(3) ingredient, distance ≈ 0.45/2 = 0.225":
+   " · near origin: no ingredient at this frequency");}
+$("windF").addEventListener("input",drawWind);redraws.push(drawWind);
+
+/* ---- Lesson 6 draw + epicycles ---- */
+const M=256;let sketch=new Float64Array(M);
+function preset(name){for(let i=0;i<M;i++){const t=i/M;
+ sketch[i]=name==="square"?(t<0.5?0.8:-0.8):name==="triangle"?(t<0.5?-0.9+3.6*t:2.7-3.6*t):
+ name==="saw"?(-0.9+1.8*t):(t<0.18?0.9:-0.25);}drawSketch();}
+function coeffs(){const a=[0],b=[0];let mean=0;for(let i=0;i<M;i++)mean+=sketch[i]/M;a[0]=mean;
+ for(let n=1;n<=30;n++){let an=0,bn=0;for(let i=0;i<M;i++){const t=i/M;
+  an+=sketch[i]*Math.cos(n*TAU*t)*2/M;bn+=sketch[i]*Math.sin(n*TAU*t)*2/M;}a.push(an);b.push(bn);}return[a,b];}
+function drawSketch(){const N=+$("drawN").value;$("drawVal").textContent=N;
+ const[c,w,h]=ctxOf($("drawCv")),s=scaler(w,h,0,1,-1.25,1.25);axes(c,w,h,s,0,1,-1.25,1.25);
+ const[a,b]=coeffs();
+ c.strokeStyle="rgba(157,180,176,.8)";c.lineWidth=2;c.beginPath();
+ for(let i=0;i<M;i++){const X=s.x(i/M),Y=s.y(sketch[i]);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ plot(c,s,t=>{let y=a[0];for(let n=1;n<=N;n++)y+=a[n]*Math.cos(n*TAU*t)+b[n]*Math.sin(n*TAU*t);return y;},0,1,"#53e0a0",3);
+ label(c,"your sketch (drag to redraw)",s.x(0.03),s.y(1.12));label(c,"rebuild, N="+N,s.x(0.72),s.y(1.12),"#53e0a0");
+ let parts=["a₀="+fmt(a[0])];for(let n=1;n<=5;n++)parts.push("n="+n+": a="+fmt(a[n])+", b="+fmt(b[n])+" (|c|="+fmt(Math.hypot(a[n],b[n]))+")");
+ $("drawOut").textContent="recipe from the sieve → "+parts.join(" · ");}
+$$("[data-preset]").forEach(btn=>btn.onclick=()=>preset(btn.dataset.preset));
+$("drawN").addEventListener("input",drawSketch);redraws.push(drawSketch);
+(function(){const cv=$("drawCv");let down=false,last=null;
+ function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+ function paint(e){const[u,v]=pos(e),pad=34/cv.clientWidth;
+  const t=(u-pad)/(1-2*pad),hgt=cv.clientHeight,padY=34/hgt;
+  const y=1.25-((v-padY)/(1-2*padY))*2.5;
+  const idx=Math.round(Math.max(0,Math.min(0.999,t))*M);
+  if(last!==null){const lo=Math.min(last[0],idx),hi=Math.max(last[0],idx);
+   for(let i=lo;i<=hi;i++)sketch[i]=last[1]+(y-last[1])*(hi===lo?0:(i-lo)/(hi-lo));}
+  sketch[idx]=Math.max(-1.2,Math.min(1.2,y));last=[idx,sketch[idx]];drawSketch();}
+ cv.addEventListener("pointerdown",e=>{down=true;last=null;cv.setPointerCapture(e.pointerId);paint(e);});
+ cv.addEventListener("pointermove",e=>{if(down)paint(e);});
+ cv.addEventListener("pointerup",()=>{down=false;last=null;});})();
+preset("triangle");
+/* epicycles: heart */
+const heart=[];for(let i=0;i<160;i++){const t=i/160*TAU;
+ heart.push([16*Math.pow(Math.sin(t),3)/17,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17]);}
+const epiCoeffs=[];for(let k=-40;k<=40;k++){let re=0,im=0;
+ heart.forEach((p,i)=>{const a=-TAU*k*i/160;re+=(p[0]*Math.cos(a)-p[1]*Math.sin(a))/160;
+  im+=(p[0]*Math.sin(a)+p[1]*Math.cos(a))/160;});
+ epiCoeffs.push({k,re,im,mag:Math.hypot(re,im)});}
+epiCoeffs.sort((a,b)=>b.mag-a.mag);
+let epiT=0,epiPlay=true;
+function drawEpi(){const K=+$("epiN").value;$("epiVal").textContent=K;
+ const[c,w,h]=ctxOf($("epiCv")),cx=w/2,cy=h/2,R=Math.min(w,h)*0.36;
+ c.strokeStyle="rgba(157,180,176,.35)";c.lineWidth=1.6;c.beginPath();
+ heart.forEach((p,i)=>{const X=cx+p[0]*R,Y=cy+p[1]*R;i?c.lineTo(X,Y):c.moveTo(X,Y);});c.closePath();c.stroke();
+ let x=0,y=0;const used=epiCoeffs.slice(0,K);
+ used.forEach(cf=>{const a=TAU*cf.k*epiT,dx=cf.re*Math.cos(a)-cf.im*Math.sin(a),dy=cf.re*Math.sin(a)+cf.im*Math.cos(a);
+  c.strokeStyle="rgba(79,216,232,.35)";c.lineWidth=1;c.beginPath();c.arc(cx+x*R,cy+y*R,cf.mag*R,0,TAU);c.stroke();
+  c.strokeStyle="#4fd8e8";c.beginPath();c.moveTo(cx+x*R,cy+y*R);c.lineTo(cx+(x+dx)*R,cy+(y+dy)*R);c.stroke();x+=dx;y+=dy;});
+ c.strokeStyle="#ffb454";c.lineWidth=2.6;c.beginPath();
+ for(let i=0;i<=160;i++){const tt=i/160;if(tt>epiT)break;let px=0,py=0;
+  used.forEach(cf=>{const a=TAU*cf.k*tt;px+=cf.re*Math.cos(a)-cf.im*Math.sin(a);py+=cf.re*Math.sin(a)+cf.im*Math.cos(a);});
+  const X=cx+px*R,Y=cy+py*R;i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+ c.fillStyle="#ffb454";c.beginPath();c.arc(cx+x*R,cy+y*R,5,0,TAU);c.fill();
+ label(c,K+" rotating circles, tip-to-tail",14,20,"#4fd8e8");}
+$("epiN").addEventListener("input",drawEpi);
+$("epiPlay").onclick=e=>{epiPlay=!epiPlay;e.target.textContent=epiPlay?"Pause":"Play";};
+redraws.push(drawEpi);
+
+/* ---- Lesson 7 beacon ---- */
+let beaconOn=true;
+function rng(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+function drawBeacon(){const W=+$("beaconW").value;$("beaconVal").textContent=W;
+ const[c,w,h]=ctxOf($("beaconCv")),half=h*0.46,rand=rng(42),data=[];
+ for(let t=0;t<W;t++){let v=rand()*rand()*1.6;if(beaconOn&&t%60===0)v+=4.2;data.push(v);}
+ const mean=data.reduce((a,b)=>a+b,0)/W;
+ c.strokeStyle="#24404c";c.beginPath();c.moveTo(34,half-6);c.lineTo(w-16,half-6);c.stroke();
+ c.fillStyle="#4fd8e8";data.forEach((v,t)=>{const X=34+t/W*(w-50),Y=half-6-v/5*(half-40);
+  c.fillRect(X,Y,Math.max(1,(w-50)/W*0.7),half-6-Y);});
+ label(c,"traffic vs time ("+W+" s) — beacon every 60 s hides in noise",34,18,"#4fd8e8");
+ const sy0=half+16,sy1=h-30;c.strokeStyle="#24404c";c.beginPath();c.moveTo(34,sy1);c.lineTo(w-16,sy1);c.stroke();
+ let peakF=0,peakM=0;const mags=[];
+ for(let fi=1;fi<=Math.floor(0.05*W);fi++){const fr=fi/W;let re=0,im=0;
+  data.forEach((v,t)=>{const a=-TAU*fr*t;re+=(v-mean)*Math.cos(a);im+=(v-mean)*Math.sin(a);});
+  const m=Math.hypot(re,im)/W;mags.push([fr,m]);if(m>peakM){peakM=m;peakF=fr;}}
+ const maxM=Math.max(...mags.map(m=>m[1]),0.01);
+ c.strokeStyle="#53e0a0";c.lineWidth=2.4;c.beginPath();
+ mags.forEach((m,i)=>{const X=34+m[0]/0.05*(w-50),Y=sy1-m[1]/maxM*(sy1-sy0-14);i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();
+ const bx=34+(1/60)/0.05*(w-50);c.strokeStyle="rgba(255,180,84,.7)";c.setLineDash([4,4]);
+ c.beginPath();c.moveTo(bx,sy0);c.lineTo(bx,sy1);c.stroke();c.setLineDash([]);
+ label(c,"spectrum 0–0.05 Hz · dashed = 1/60 Hz",34,sy0+4,"#53e0a0");
+ label(c,"0.0167 Hz",Math.min(bx+6,w-80),sy0+20,"#ffb454");
+ const sorted=mags.map(m=>m[1]).sort((a,b)=>a-b),med=sorted[Math.floor(sorted.length/2)]||0;
+ const fund=(mags.find(m=>Math.abs(m[0]-1/60)<0.51/W)||[0,0])[1];
+ $("beaconOut").textContent=beaconOn?
+  "magnitude at 1/60 Hz = "+fmt(fund,3)+" vs typical noise bin "+fmt(med,3)+" ("+fmt(fund/Math.max(med,1e-9),1)+"×) — the 60 s beacon, exposed. A pulse train also shows harmonics at 2/60, 3/60… Hz. Resolution ≈ 1/"+W+" = "+fmt(1/W,4)+" Hz.":
+  "beacon hidden: magnitude at 1/60 Hz = "+fmt(fund,3)+" vs typical noise bin "+fmt(med,3)+" — no spike. Compare the two spectra.";}
+$("beaconW").addEventListener("input",drawBeacon);
+$("beaconToggle").onclick=e=>{beaconOn=!beaconOn;e.target.textContent=beaconOn?"Hide the beacon":"Show the beacon";drawBeacon();};
+redraws.push(drawBeacon);
+
+/* ---- Lesson 8 slope meter + derivative loop ---- */
+function drawSlope(){const x=+$("slopeX").value;$("slopeVal").textContent=fmt(x);
+ const[c,w,h]=ctxOf($("slopeCv")),cx=w*0.2,cy=h*0.42,R=Math.min(w*0.15,h*0.34);
+ c.strokeStyle="#24404c";c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+ c.beginPath();c.moveTo(cx-R-8,cy);c.lineTo(cx+R+8,cy);c.moveTo(cx,cy-R-8);c.lineTo(cx,cy+R+8);c.stroke();
+ const px=cx+R*Math.cos(x),py=cy-R*Math.sin(x);
+ c.strokeStyle="#4fd8e8";c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();
+ const vx=-Math.sin(x),vy=Math.cos(x);
+ c.strokeStyle="#ffb454";c.lineWidth=3;c.beginPath();c.moveTo(px,py);
+ c.lineTo(px+vx*R*0.55,py-vy*R*0.55);c.stroke();
+ c.fillStyle="#ffb454";c.beginPath();c.arc(px+vx*R*0.55,py-vy*R*0.55,4,0,TAU);c.fill();
+ c.fillStyle="#e8f0ee";c.beginPath();c.arc(px,py,5,0,TAU);c.fill();
+ label(c,"(1,0) at x=0",cx+R-24,cy+18);label(c,"velocity arrow",12,18,"#ffb454");
+ const gx0=w*0.4,gx1=w-16,gy=cy,amp=R*0.9;
+ const X=v=>gx0+v/TAU*(gx1-gx0),Y=v=>gy-v*amp;
+ c.strokeStyle="#24404c";c.beginPath();c.moveTo(gx0,gy);c.lineTo(gx1,gy);c.stroke();
+ c.strokeStyle="#53e0a0";c.lineWidth=2.6;c.beginPath();
+ for(let i=0;i<=300;i++){const v=i/300*TAU;i?c.lineTo(X(v),Y(Math.sin(v))):c.moveTo(X(v),Y(Math.sin(v)));}c.stroke();
+ const slope=Math.cos(x);
+ c.strokeStyle="#ffb454";c.lineWidth=3;c.beginPath();
+ c.moveTo(X(Math.max(0,x-0.55)),Y(Math.sin(x)-slope*0.55));c.lineTo(X(Math.min(TAU,x+0.55)),Y(Math.sin(x)+slope*0.55));c.stroke();
+ c.fillStyle="#e8f0ee";c.beginPath();c.arc(X(x),Y(Math.sin(x)),5,0,TAU);c.fill();
+ const by=h-52;c.strokeStyle="#24404c";c.beginPath();c.moveTo(gx0,by);c.lineTo(gx1,by);c.stroke();
+ c.strokeStyle="#c39bff";c.lineWidth=2.4;c.beginPath();
+ for(let i=0;i<=300;i++){const v=i/300*x;i?c.lineTo(X(v),by-Math.cos(v)*26):c.moveTo(X(v),by-Math.cos(v)*26);}c.stroke();
+ label(c,"slope trace = cos x, drawn as you drag",gx0,h-8,"#c39bff");
+ $("slopeOut").textContent="x = "+fmt(x)+" rad ("+fmt(x*180/Math.PI,0)+"°) · dot at (cos x, sin x) = ("+fmt(Math.cos(x))+", "+fmt(Math.sin(x))+") · height sin x = "+fmt(Math.sin(x))+" · slope = vertical velocity = cos x = "+fmt(slope);}
+$("slopeX").addEventListener("input",drawSlope);redraws.push(drawSlope);
+const DERIV=[["sin x","height of the dot",x=>Math.sin(x)],["cos x","1st derivative — how fast the height changes (velocity)",x=>Math.cos(x)],
+["−sin x","2nd derivative — how fast the velocity changes (acceleration, pointing back toward center)",x=>-Math.sin(x)],
+["−cos x","3rd derivative — how fast the acceleration changes (jerk)",x=>-Math.cos(x)],
+["sin x","4th derivative — how fast the jerk changes; four quarter-turns = back to sine",x=>Math.sin(x)]];
+let derivIdx=0;
+function drawDeriv(){const[c,w,h]=ctxOf($("derivCv")),s=scaler(w,h,0,TAU,-1.3,1.3);axes(c,w,h,s,0,TAU,-1.3,1.3);
+ plot(c,s,DERIV[0][2],0,TAU,"rgba(83,224,160,.35)",1.8,[5,4]);
+ plot(c,s,DERIV[derivIdx][2],0,TAU,"#ffb454",3);
+ label(c,"dashed: sin x · solid: "+DERIV[derivIdx][0],s.pad,18,"#ffb454");
+ $("derivOut").textContent=DERIV[derivIdx][0]+" — "+DERIV[derivIdx][1]+". Each derivative is the same circular motion read a quarter-turn later.";}
+$$("#derivSeg button").forEach(b=>b.onclick=()=>{derivIdx=+b.dataset.d;
+ $$("#derivSeg button").forEach(x=>x.classList.toggle("on",x===b));drawDeriv();});
+redraws.push(drawDeriv);
+
+/* ---- Lesson 9 race ---- */
+function fact(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+function drawRace(){const N=+$("raceN").value;$("raceVal").textContent=N;
+ const[c,w,h]=ctxOf($("raceCv")),mid=w/2;
+ const sL=scaler(mid,h,-3.4,3.4,-1.6,1.6,26),sR={x:v=>mid+26+v*(mid-52),y:v=>h-26-(v+1.6)/3.2*(h-52),pad:26};
+ c.strokeStyle="#24404c";c.beginPath();c.moveTo(mid,10);c.lineTo(mid,h-10);c.stroke();
+ plot(c,sL,x=>Math.sin(x),-3.4,3.4,"rgba(157,180,176,.6)",1.8,[5,4]);
+ plot(c,sL,x=>{let y=0;for(let k=0;k<N;k++)y+=Math.pow(-1,k)*Math.pow(x,2*k+1)/fact(2*k+1);
+  return Math.max(-1.6,Math.min(1.6,y));},-3.4,3.4,"#4fd8e8",2.8);
+ plot(c,sR,t=>Math.sin(TAU*t)>=0?1:-1,0,1,"rgba(157,180,176,.6)",1.8,[5,4]);
+ plot(c,sR,t=>squarePartial(t,2*N-1),0,1,"#ffb454",2.8);
+ label(c,"Taylor → sin x (local)",14,20,"#4fd8e8");label(c,"Fourier → square (global)",mid+14,20,"#ffb454");
+ $("raceOut").textContent=N+" term(s): Taylor is exact near x = 0 and drifts far away; Fourier is good everywhere except a narrowing Gibbs ripple at the cliff. Different knowledge, different failure.";}
+$("raceN").addEventListener("input",drawRace);redraws.push(drawRace);
+
+/* ---- Lesson 10 scope ---- */
+function scopeAmp(type,n){if(type==="sine")return n===1?1:0;
+ if(type==="mix")return n===1?1:n===3?0.35:0;
+ if(type==="square")return n%2===1?4/(Math.PI*n):0;
+ return 2/(Math.PI*n);}
+function drawScope(){const type=$("scopeType").value,f0=+$("scopeF").value,cur=+$("scopeC").value;
+ $("scopeFVal").textContent=f0;$("scopeCVal").textContent=cur;
+ const[c,w,h]=ctxOf($("scopeCv")),half=h*0.48;
+ const s=scaler(w,half,0,2,-1.5,1.5);axes(c,w,half,s,0,2,-1.5,1.5);
+ plot(c,s,t=>{let y=0;for(let n=1;n<=25;n++){const a=scopeAmp(type,n);
+   y+=type==="saw"?-a*Math.sin(n*TAU*t):a*Math.sin(n*TAU*t);}return y;},0,2,"#53e0a0",2.8);
+ label(c,"CH1 time domain · 2 cycles at "+f0+" Hz",s.pad,18,"#53e0a0");
+ const sy1=h-34,sy0=half+22;c.strokeStyle="#24404c";c.beginPath();c.moveTo(34,sy1);c.lineTo(w-16,sy1);c.stroke();
+ for(let n=1;n<=9;n++){const a=scopeAmp(type,n),X=34+(n-0.5)/9*(w-50),bw=(w-50)/9*0.5;
+  c.fillStyle=n===cur?"#ffb454":"#4fd8e8";c.fillRect(X-bw/2,sy1-a/1.4*(sy1-sy0),bw,a/1.4*(sy1-sy0));
+  label(c,(n*f0)+"" ,X-14,h-12);}
+ label(c,"FFT spectrum · cursor on harmonic "+cur,sy0?34:34,sy0-2,"#4fd8e8");
+ const a=scopeAmp(type,cur);
+ $("scopeOut").textContent="cursor: harmonic "+cur+" = "+(cur*f0)+" Hz · amplitude = "+fmt(a,3)+
+  (a===0?" — nothing there; the recipe has no such ingredient":" — present in the recipe")+
+  " · fundamental "+f0+" Hz, period "+fmt(1000/f0,2)+" ms";}
+["scopeType","scopeF","scopeC"].forEach(id=>$(id).addEventListener("input",drawScope));
+redraws.push(drawScope);
+
+/* animation + resize */
+let lastT=performance.now();
+function tick(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ const vis=id=>{const r=$(id).getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;};
+ if(wheelPlay&&vis("wheelCv")){wheelT+=dt;drawWheel();}
+ if(epiPlay&&vis("epiCv")){epiT=(epiT+dt/7)%1;drawEpi();}
+ requestAnimationFrame(tick);}
+function drawAll(){redraws.forEach(f=>f());}
+let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(drawAll,120);});
+drawAll();progress();requestAnimationFrame(tick);
+</script></body></html>
