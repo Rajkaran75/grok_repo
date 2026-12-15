@@ -61,6 +61,7 @@ fi
 export BASE
 cd "$HERE"
 run smoke          node smoke.mjs "$BASE"
+run field_guide    node field_guide.mjs "$BASE"
 run widgets_logic  node widgets_logic.mjs
 run widgets_ui     node widgets_ui.mjs "$BASE"
 run structure      node structure.mjs "$BASE"

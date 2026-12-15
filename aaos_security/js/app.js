@@ -24,34 +24,141 @@
       nav.appendChild(el('div', { class: 'navpart' }, p.title));
       ls.forEach((l) => nav.appendChild(el('a', { href: '#/lesson/' + l.id, class: 'navitem' + ((location.hash + '/').startsWith('#/lesson/' + l.id + '/') ? ' active' : '') + (isDone(l.id) ? ' done' : ''), 'aria-current': (location.hash + '/').startsWith('#/lesson/' + l.id + '/') ? 'page' : null }, el('span', { class: 'num' }, String(l.index + 1).padStart(2, '0')), el('span', { class: 'ttl' }, l.title), el('span', { class: 'chk', title: isDone(l.id) ? 'complete' : ready(l) ? 'ready: prerequisites complete' : 'prerequisites not complete yet' }, isDone(l.id) ? '✓' : ready(l) ? '•' : ''))));
     });
+    if (filter && !nav.children.length) nav.appendChild(el('p', { class: 'note', role: 'status' }, 'No lessons match.'));
   }
 
+  const lessonHref = (id, section = '') => '#/lesson/' + id + (section ? '/' + section : '');
+  const twoDigits = (n) => String(n).padStart(2, '0');
   function home() {
     const main = $('#main'); main.innerHTML = '';
-    const next = LESSONS.find(l => !isDone(l.id)) || LESSONS[0];
-    const done = LESSONS.filter(l => isDone(l.id)).length;
-    main.appendChild(el('section', { class: 'hero course-intro' },
-      el('div', { class: 'eyebrow' }, 'Automotive cybersecurity / Learning lab'),
-      el('h1', {}, 'Secure the head unit.'),
-      el('p', { class: 'lead' }, 'Follow an example Android Automotive OS head unit from threat modelling to platform hardening, vehicle isolation and secure operations.'),
-      el('p', { class: 'note' }, done + ' of ' + LESSONS.length + ' lessons completed'),
-      el('div', { class: 'btnrow' }, el('a', { class: 'btn primary big', href: '#/lesson/' + next.id }, (done ? 'Continue: ' : 'Start: ') + next.title)),
-      el('p', { class: 'note' }, 'Defensive education using simulated systems.')));
-    const tools = el('nav', { class: 'course-tools', 'aria-label': 'Lab resources' });
-    [['map','Concept map'],['tara','Threat model (TARA)'],['glossary','Glossary'],['sandbox','Python sandbox'],['research','Sources']].forEach(([id,title]) => tools.appendChild(el('a',{href:'#/'+id},title)));
-    main.appendChild(tools);
-    const curriculum = el('section', { class: 'curriculum', 'aria-label': 'Course parts' }, el('h2', {}, 'Curriculum'));
-    C.parts.forEach((p,i) => {
-      const ls = LESSONS.filter(l => l.part === p.id);
-      const count = ls.filter(l => isDone(l.id)).length;
-      const group = el('details', { class: 'course-part' },
-        el('summary', {}, el('span',{class:'part-index'},String(i+1).padStart(2,'0')), el('span',{class:'part-name'},p.title), el('span',{class:'note'},count+' / '+ls.length)),
-        el('p',{class:'note'},p.blurb),
-        el('ol',{},ls.map(l=>el('li',{},el('a',{href:'#/lesson/'+l.id},l.title),isDone(l.id)?' ✓':''))));
-      if (ls.includes(next)) group.open = true;
-      curriculum.appendChild(group);
+    const next = LESSONS.find((l) => !isDone(l.id));
+    const resume = (byId[prog.lastLesson] && !isDone(prog.lastLesson) && byId[prog.lastLesson]) || next || LESSONS[0];
+    const started = !!prog.lastLesson || LESSONS.some((l) => isDone(l.id));
+    const hero = el('header', { class: 'course-intro' },
+      el('p', { class: 'kicker' }, 'FIELD GUIDE / ANDROID AUTOMOTIVE'),
+      el('h1', {}, 'AAOS Security Lab'),
+      el('p', { class: 'course-lede' }, 'Start with a map on the dashboard. What does the app need to know, what may it change, and how would you prove the boundaries hold?'),
+      el('div', { class: 'btnrow' },
+        el('a', { class: 'btn primary big', href: lessonHref(resume.id) }, started && next ? 'Resume: ' + resume.title : 'Start with the head unit'),
+        el('a', { class: 'btn big ghost', href: '#/map' }, 'See how lessons connect')),
+      el('p', { class: 'note' }, 'Follow one sample infotainment system from its first boundary diagram to a defensible engineering review.'),
+      el('div', { class: 'system-strip', 'aria-label': 'Example system boundaries' },
+        ...[['01 / FEATURE', 'Map app'], ['02 / PLATFORM', 'Android head unit'], ['03 / VEHICLE', 'Gateway and controllers']].map(([label, title]) =>
+          el('div', {}, el('span', { class: 'kicker' }, label), el('strong', {}, title)))));
+    main.appendChild(hero);
+    const routeList = el('ol', { class: 'course-route' });
+    C.parts.forEach((p, i) => {
+      const ls = LESSONS.filter((l) => l.part === p.id);
+      const [title, goal] = AL.FIELD_PARTS[i];
+      const completed = ls.filter((l) => isDone(l.id)).length;
+      const more = el('details', { class: 'chapter-lessons' }, el('summary', {}, 'Browse ' + ls.length + ' lessons' + (completed ? ' · ' + completed + ' complete' : '')),
+        el('ul', {}, ls.map((l) => el('li', {}, el('a', { href: lessonHref(l.id) }, l.title), isDone(l.id) ? ' ✓' : ''))));
+      routeList.appendChild(el('li', { class: 'chapter' }, el('span', { class: 'chapter-no', 'aria-hidden': 'true' }, twoDigits(i + 1)),
+        el('div', {}, el('h3', {}, title), el('p', {}, goal),
+          el('a', { class: 'chapter-start', href: lessonHref(ls[0].id) }, 'Open first lesson'), more)));
     });
-    main.appendChild(curriculum);
+    main.appendChild(el('section', { class: 'curriculum', 'aria-labelledby': 'curriculum-title' },
+      el('h2', { id: 'curriculum-title' }, 'The learning path'),
+      el('p', { class: 'note' }, 'Read the short brief first. Use the simulator, worked examples, and source material when you need to test an idea or check a detail.'),
+      routeList));
+    main.appendChild(el('section', { class: 'course-references', 'aria-labelledby': 'reference-title' },
+      el('h2', { id: 'reference-title' }, 'Keep these handy'),
+      el('div', { class: 'btnrow' }, [['config', 'Config and permissions index'], ['tara', 'Example threat model'], ['glossary', 'Glossary'], ['sandbox', 'Python sandbox'], ['research', 'Sources']].map(([id, title]) => el('a', { class: 'btn ghost', href: '#/' + id }, title)))));
+  }
+
+  function configIndex() {
+    const main = $('#main'); main.innerHTML = '';
+    main.append(el('p', { class: 'kicker' }, 'REFERENCE / VERIFY A BUILD'),
+      el('h1', {}, 'Config and permissions index'),
+      el('p', { class: 'summary' }, 'Use these starting points when reviewing a build. A source file shows intent; the installed or built artifact shows what shipped. Record which one you reviewed.'),
+      el('div', { class: 'btnrow' }, el('a', { class: 'btn primary', href: lessonHref('sandbox', 'evidence') }, 'Try the manifest check')));
+    const entries = [
+      ['App manifest and effective grants', 'AndroidManifest.xml, the built or merged manifest, and the package permission inventory.', 'sandbox'],
+      ['Privileged permission allowlists', 'privapp-permissions-*.xml on the same partition as the app installation.', 'sandbox'],
+      ['Service access', 'The interface definition, caller permission, and enforcement point for the operation.', 'binder'],
+      ['Vehicle property access', 'VehiclePropConfig, the property and area inventory, and the client permission policy.', 'vhal'],
+      ['SELinux domains and labels', 'Policy .te files, file_contexts and seapp_contexts, and the effective policy for the reviewed build.', 'selinux'],
+      ['Boot trust and rollback', 'Product AVB configuration, including the relevant BoardConfig.mk or included makefiles, and the release vbmeta image.', 'avb'],
+      ['Gateway configuration', 'Approved signal, direction, and ownership matrix. The configuration filename is product-specific.', 'can-gateway'],
+      ['Update configuration', 'Signed update metadata, approved versions, and recorded recovery behavior.', 'ota-uptane'],
+    ];
+    const list = el('ol', { class: 'course-route' });
+    entries.forEach(([name, files, id], i) => list.appendChild(el('li', { class: 'chapter' },
+      el('span', { class: 'chapter-no', 'aria-hidden': 'true' }, twoDigits(i + 1)),
+      el('div', {}, el('h2', {}, name), el('p', {}, files),
+        el('a', { class: 'chapter-start', href: lessonHref(id, 'evidence') }, 'Evidence check: ' + byId[id].title)))));
+    main.append(list);
+  }
+
+  function fieldBrief(l) {
+    const [title, scenario, idea, question, answer] = AL.FIELD_GUIDE[l.id];
+    const check = AL.FIELD_CHECKS[l.id];
+    return el('section', { class: 'field-brief', id: l.id + '--brief', 'aria-labelledby': l.id + '--brief-h' },
+      el('p', { class: 'kicker' }, 'THE BUILDING BLOCK'),
+      el('h2', { id: l.id + '--brief-h' }, title), el('p', {}, scenario),
+      el('p', {}, idea),
+      el('div', { class: 'field-question' }, el('h3', {}, 'Try it on paper'), el('p', {}, question),
+        el('details', {}, el('summary', {}, 'Compare your reasoning'), el('p', {}, answer))),
+      check && evidenceCheck(l, check),
+      el('div', { class: 'btnrow' },
+        el('a', { class: 'btn primary', href: lessonHref(l.id, 'intuition') }, 'Open the simulator'),
+        el('a', { class: 'btn ghost', href: lessonHref(l.id, 'check') }, 'Practice questions')));
+  }
+
+  function artifactPractice(example) {
+    const panel = el('div', { class: 'artifact-practice' });
+    const output = el('p', { class: 'artifact-result', role: 'status' });
+    panel.append(el('h4', {}, example.title), el('p', { class: 'note' }, 'Sample artifact / ' + example.file),
+      el('pre', { tabindex: '0', 'aria-label': example.file }, example.config), el('p', {}, example.prompt),
+      el('div', { class: 'artifact-options', role: 'group', 'aria-label': example.title }, example.options.map((option, i) =>
+        el('button', { class: 'btn', type: 'button', onclick: () => {
+          output.textContent = (i === example.correct ? 'Correct. ' : 'Not quite. ') + example.reason;
+        } }, option))), output,
+      example.source ? el('a', { href: example.source, rel: 'noopener', target: '_blank' }, 'Official reference for the sample') : '');
+    return panel;
+  }
+
+  function manifestAudit() {
+    const key = 'sample-manifest';
+    const label = el('label', { for: key }, 'Editable sample AndroidManifest.xml');
+    const edit = el('textarea', { id: key, class: 'code manifest-input', rows: '6', spellcheck: 'false' });
+    edit.value = AL.PERMISSION_FIXTURES[0].config.replace('</manifest>', '  <uses-permission android:name="android.permission.READ_CONTACTS" />\n</manifest>');
+    const result = el('p', { class: 'artifact-result', role: 'status' });
+    const verify = () => {
+      const xml = new DOMParser().parseFromString(edit.value, 'application/xml');
+      if (xml.querySelector('parsererror') || xml.documentElement.localName !== 'manifest') {
+        result.textContent = 'Not verified: use well-formed XML with a manifest root.';
+        return;
+      }
+      const approved = 'android.permission.ACCESS_FINE_LOCATION';
+      const android = 'http://schemas.android.com/apk/res/android';
+      const declarations = Array.from(xml.documentElement.children).filter((node) => /^uses-permission(?:-sdk-(?:23|m))?$/.test(node.localName));
+      const names = declarations.map((node) => node.getAttributeNS(android, 'name'));
+      if (names.some((name) => !name)) {
+        result.textContent = 'Not verified: every permission declaration needs an Android name.';
+        return;
+      }
+      const unexpected = [...new Set(names.filter((name) => name !== approved))];
+      const missing = !names.includes(approved);
+      const findings = [...(unexpected.length ? ['Unexpected: ' + unexpected.join(', ') + '.'] : []),
+        ...(missing ? ['Missing: ' + approved + '.'] : [])];
+      result.textContent = findings.length ? 'Fail. ' + findings.join(' ') : 'Pass for the sample policy: the approved permission is declared and no unexpected permissions were found. Effective grants have not been verified.';
+    };
+    return el('div', { class: 'artifact-practice' }, el('h4', {}, 'Review a manifest against a policy'),
+      el('p', {}, 'For this exercise, only fine location is approved. Run the check, change the sample to match the policy, then run it again. This checks the source declaration, not permissions on a device.'),
+      label, edit, el('button', { class: 'btn primary', type: 'button', onclick: verify }, 'Check declared permissions'), result);
+  }
+
+  function evidenceCheck(l, check) {
+    const [artifact, claim, requirements, evidence, source] = check;
+    const fixtures = l.id === 'sandbox' ? AL.PERMISSION_FIXTURES.slice(0, 2) : l.id === 'vhal' ? AL.PERMISSION_FIXTURES.slice(2) : [];
+    return el('section', { class: 'evidence', id: l.id + '--evidence', 'aria-label': 'Evidence check' },
+      el('h3', {}, 'Evidence check'), el('p', {}, claim),
+      el('dl', {}, el('dt', {}, 'Inspect'), el('dd', {}, artifact),
+        el('dt', {}, 'Pass when'), el('dd', {}, requirements),
+        el('dt', {}, 'Record'), el('dd', {}, evidence)),
+      source && el('a', { href: source, rel: 'noopener', target: '_blank' }, 'Official reference'),
+      ...fixtures.map(artifactPractice), l.id === 'sandbox' && manifestAudit());
   }
 
   function chipsFor(ids) { return el('div', { class: 'chips' }, ids.map((id) => el('a', { class: 'chip', href: '#/lesson/' + id }, `${byId[id].index + 1}. ${byId[id].title}` + (isDone(id) ? ' ✓' : '')))); }
@@ -62,10 +169,13 @@
   function lesson(id) {
     const l = byId[id]; const main = $('#main'); main.innerHTML = '';
     if (!l) { main.appendChild(el('p', {}, 'No such lesson. ', el('a', { href: '#/' }, 'Go home'))); return; }
+    prog.lastLesson = l.id; try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {}
     main.appendChild(el('div', { class: 'eyebrow' }, `Lesson ${l.index + 1} of ${LESSONS.length} · ${C.parts.find((p) => p.id === l.part).title}`));
     main.appendChild(el('h1', {}, l.title)); main.appendChild(el('p', { class: 'summary' }, l.summary));
+    main.appendChild(fieldBrief(l));
     const toc = el('nav', { class: 'chips', 'aria-label': 'Sections of this lesson' }, SECTIONS.filter(([k]) => k !== 'cost' || l.cost).map(([k, t]) => el('a', { class: 'chip', href: `#/lesson/${l.id}/${k}` }, t)));
-    main.appendChild(toc);
+    main.appendChild(el('div', { class: 'reference-divider' }, el('p', { class: 'kicker' }, 'REFERENCE / PRACTICE'), el('p', { class: 'note' }, 'Go deeper with the original diagrams, simulator, standards, and scored questions.')));
+    main.appendChild(el('details', { class: 'lesson-index' }, el('summary', {}, 'Jump to a detailed section'), toc));
     let n = 1;
     // 1 builds on
     main.appendChild(section(l, 'bridge', 'Builds on', n++, l.prereqs.length ? chipsFor(l.prereqs) : el('p', { class: 'note' }, 'Nothing: this is the starting point.'), el('div', { html: l.bridge }), l.tara.length ? el('div', {}, el('h3', {}, l.index < byId.tara.index ? 'Threats this lesson treats, from the course\'s running example (Aurora IVI)' : 'Threat scenarios from the running TARA that this lesson treats'), tsChips(l.tara)) : null));
@@ -226,17 +336,27 @@
   let currentLesson = null;
   function route() {
     const h = location.hash || '#/'; const [, page, arg, sec] = h.split('/');
-    document.body.classList.remove('navopen');
+    setMenu(false);
     if (page === 'lesson' && arg === currentLesson && $('#main .lsec')) { renderSidebar(); if (sec) scrollToId(arg + '--' + sec); else window.scrollTo(0, 0); return; }
     currentLesson = page === 'lesson' ? arg : null;
-    if (page === 'lesson') lesson(arg); else if (page === 'map') conceptMap(); else if (page === 'tara') taraPage(); else if (page === 'glossary') glossary(); else if (page === 'sandbox') sandbox(); else if (page === 'research') research(); else home();
+    if (page === 'lesson') lesson(arg); else if (page === 'config') configIndex(); else if (page === 'map') conceptMap(); else if (page === 'tara') taraPage(); else if (page === 'glossary') glossary(); else if (page === 'sandbox') sandbox(); else if (page === 'research') research(); else home();
     renderSidebar(); window.scrollTo(0, 0);
     // wide tables scroll inside their own region, which must be reachable by keyboard
     const used = new Set(); // finding A19: each scrolling table region gets a unique name (axe landmark-unique)
     $('#main').querySelectorAll('table').forEach((t) => { let w = t.closest('.tablewrap'); if (!w) { w = el('div', { class: 'tablewrap' }); t.parentNode.insertBefore(w, t); w.appendChild(t); } w.tabIndex = 0; w.setAttribute('role', 'region'); if (!w.getAttribute('aria-label')) { let h = w.previousElementSibling; while (h && !/^H[1-6]$/.test(h.tagName)) h = h.previousElementSibling; const base = (h ? h.textContent.trim() + ': ' : '') + 'table (scrolls sideways on small screens)'; let lab = base, k = 2; while (used.has(lab)) lab = `${base}, ${k++}`; used.add(lab); w.setAttribute('aria-label', lab); } });
     $('#main').querySelectorAll('pre, .readout').forEach((p) => { if (p.tagName !== 'PRE' && !/auto|scroll/.test(getComputedStyle(p).overflowX)) return; if (!p.hasAttribute('tabindex')) { p.tabIndex = 0; if (!p.getAttribute('aria-label')) p.setAttribute('aria-label', p.tagName === 'PRE' ? 'Code or output (scrollable)' : 'Simulator readout'); if (p.tagName !== 'PRE' && !p.getAttribute('role')) p.setAttribute('role', 'group'); } });
     if (page === 'lesson' && sec) requestAnimationFrame(() => scrollToId(arg + '--' + sec));
-    document.title = (page === 'lesson' && byId[arg] ? byId[arg].title + ' · ' : '') + 'AAOS Security Lab';
+    document.title = (page === 'lesson' && byId[arg] ? byId[arg].title + ' · ' : page === 'config' ? 'Config and permissions · ' : '') + 'AAOS Security Lab';
+  }
+  const compact = matchMedia('(max-width: 900px)');
+  function setMenu(open) {
+    const menu = $('#menu');
+    const drawer = $('#lesson-drawer');
+    const visible = compact.matches && open;
+    if (!visible && compact.matches && drawer.contains(document.activeElement)) menu.focus();
+    document.body.classList.toggle('navopen', visible);
+    menu.setAttribute('aria-expanded', String(visible));
+    drawer.inert = compact.matches && !visible;
   }
   window.addEventListener('hashchange', route);
   document.addEventListener('DOMContentLoaded', () => {
@@ -244,7 +364,12 @@
     document.documentElement.dataset.theme = theme;
     $('#theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('aaos-security-lab-theme', t); } catch (e) {} });
     $('#search').addEventListener('input', (e) => renderSidebar(e.target.value.toLowerCase()));
-    $('#menu').addEventListener('click', () => document.body.classList.toggle('navopen'));
+    $('#menu').addEventListener('click', () => {
+      const open = !document.body.classList.contains('navopen');
+      setMenu(open); if (open) $('#search').focus();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('navopen')) setMenu(false); });
+    compact.addEventListener('change', () => setMenu(false));
     $('#reset').addEventListener('click', () => { if (confirm('Reset all saved progress in this browser?')) { try { localStorage.removeItem(KEY); localStorage.removeItem('aaos-security-lab-tara-v1'); } catch (e) {} location.reload(); } });
     route();
   });

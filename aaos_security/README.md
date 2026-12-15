@@ -1,6 +1,6 @@
 # AAOS Security Lab
 
-An interactive, browser-only course for automotive engineers who secure **Android Automotive OS (AAOS) head units**. The theme is strong protection with minimal friction: every control is weighed by the threat it reduces, measured against what it costs in features, boot time, latency and driver attention, and backed by evidence.
+Start by drawing the head unit and tracing a map request across it. Then work through how Android limits apps, what the device trusts at boot, what can cross the vehicle gateway, and what to check after release. Each lesson starts with a short problem and an evidence check: what to inspect, what constitutes a pass, and what to record.
 
 The course is **defensive**. Attacks happen only inside simulators that use made-up data. There are no exploit steps against real vehicles, VINs or services.
 
@@ -27,7 +27,9 @@ Python loads lazily: Pyodide **v314.0.8** comes from the jsDelivr CDN, pinned wi
 
 ## Course structure
 
-Every lesson has the same sections, in the same order:
+Start with the field brief. Work the paper question before opening the explanation. Then use the evidence check to identify the configuration, permissions, or build artifact that can support the claim. In the app-sandbox lesson, edit a sample Android manifest until it passes a recorded permission policy; the check intentionally cannot establish effective grants on a device.
+
+The existing simulator, questions, and technical references remain available below the field brief. Their detailed sections are:
 
 1. **Builds on.** The lessons it depends on, and the threat scenarios from the running TARA that it treats.
 2. **Why it matters.** Motivation.
@@ -39,7 +41,7 @@ Every lesson has the same sections, in the same order:
 8. **Check your understanding.** At least 6 questions per lesson.
 9. **What this unlocks.** The next lessons, plus a clearly labelled "Looking ahead" box.
 
-No term is used before the lesson that defines it. Tests check this both in the source and in the rendered page.
+Terms in the original lesson material are cross-checked by the glossary tests. The field-guide checks are separate from the scored questions and do not affect your saved progress.
 
 | # | Lesson | Simulator | TARA threats treated |
 |---|---|---|---|
