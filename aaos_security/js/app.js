@@ -28,17 +28,30 @@
 
   function home() {
     const main = $('#main'); main.innerHTML = '';
-    const nq = Object.values(C.questions).reduce((s, q) => s + q.length, 0);
-    const ncell = LESSONS.reduce((s, l) => s + l.cells.length, 0);
-    main.appendChild(el('section', { class: 'hero', html: `<div class="eyebrow">Interactive course · ${LESSONS.length} lessons · ${nq} questions · ${ncell} Python cells</div>
-      <h1>AAOS Security Lab</h1>
-      <p class="lead">How to protect an Android Automotive OS infotainment system so that it is <b>strong by default and nearly invisible to the driver</b>. You will build one threat model for an example head unit, then meet each control at the moment a threat in that model needs it, with the cost to features and user experience spelled out.</p>
-      <div class="btnrow"><a class="btn primary big" href="#/lesson/why">Start: Why infotainment security matters →</a><a class="btn big" href="#/map">Concept map</a><a class="btn big ghost" href="#/tara">The running TARA</a></div>
-      <p class="note">Defensive education only. Attacks are explained at the level a threat model needs and only played out inside simulators; there is no exploit code here.</p>` }));
-    const feats = el('section', { class: 'features', 'aria-label': 'Course parts' });
-    C.parts.forEach((p) => { const ls = LESSONS.filter((l) => l.part === p.id); feats.appendChild(el('div', { class: 'card' }, el('h2', { class: 'cardh' }, p.title), el('p', { class: 'note' }, p.blurb), el('ul', {}, ls.map((l) => el('li', {}, el('a', { href: '#/lesson/' + l.id }, l.title)))))); });
-    main.appendChild(feats);
-    main.appendChild(el('section', { class: 'card', html: `<h3>How every lesson works</h3><p>Each lesson has the same sections: <b>builds on</b> (what you need and why this comes next) → <b>why it matters</b> (a real incident or a threat from the running TARA) → <b>intuition</b> with a simulator and a guided tour → <b>worked examples</b> (one routine, one that goes wrong) → <b>formal statement</b> with the standard or AOSP reference → <b>cost to features &amp; UX</b> → <b>Python lab</b> with checked exercises and hints → <b>questions</b> where every wrong answer explains why → <b>what this unlocks</b>.</p>` }));
+    const next = LESSONS.find(l => !isDone(l.id)) || LESSONS[0];
+    const done = LESSONS.filter(l => isDone(l.id)).length;
+    main.appendChild(el('section', { class: 'hero course-intro' },
+      el('div', { class: 'eyebrow' }, 'Automotive cybersecurity / Learning lab'),
+      el('h1', {}, 'Secure the head unit.'),
+      el('p', { class: 'lead' }, 'Follow an example Android Automotive OS head unit from threat modelling to platform hardening, vehicle isolation and secure operations.'),
+      el('p', { class: 'note' }, done + ' of ' + LESSONS.length + ' lessons completed'),
+      el('div', { class: 'btnrow' }, el('a', { class: 'btn primary big', href: '#/lesson/' + next.id }, (done ? 'Continue: ' : 'Start: ') + next.title)),
+      el('p', { class: 'note' }, 'Defensive education using simulated systems.')));
+    const tools = el('nav', { class: 'course-tools', 'aria-label': 'Lab resources' });
+    [['map','Concept map'],['tara','Threat model (TARA)'],['glossary','Glossary'],['sandbox','Python sandbox'],['research','Sources']].forEach(([id,title]) => tools.appendChild(el('a',{href:'#/'+id},title)));
+    main.appendChild(tools);
+    const curriculum = el('section', { class: 'curriculum', 'aria-label': 'Course parts' }, el('h2', {}, 'Curriculum'));
+    C.parts.forEach((p,i) => {
+      const ls = LESSONS.filter(l => l.part === p.id);
+      const count = ls.filter(l => isDone(l.id)).length;
+      const group = el('details', { class: 'course-part' },
+        el('summary', {}, el('span',{class:'part-index'},String(i+1).padStart(2,'0')), el('span',{class:'part-name'},p.title), el('span',{class:'note'},count+' / '+ls.length)),
+        el('p',{class:'note'},p.blurb),
+        el('ol',{},ls.map(l=>el('li',{},el('a',{href:'#/lesson/'+l.id},l.title),isDone(l.id)?' ✓':''))));
+      if (ls.includes(next)) group.open = true;
+      curriculum.appendChild(group);
+    });
+    main.appendChild(curriculum);
   }
 
   function chipsFor(ids) { return el('div', { class: 'chips' }, ids.map((id) => el('a', { class: 'chip', href: '#/lesson/' + id }, `${byId[id].index + 1}. ${byId[id].title}` + (isDone(id) ? ' ✓' : '')))); }
